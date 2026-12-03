@@ -1,5 +1,5 @@
 export type Role = 'influenceur' | 'entreprise' | 'admin'
-export type Profile = { id: string; role: Role; nom_complet: string; pays: string | null; ville: string | null; avatar_url: string | null; suspendu: boolean; created_at: string }
+export type Profile = { id: string; role: Role; nom_complet: string; pays: string | null; ville: string | null; avatar_url: string | null; suspendu: boolean; created_at: string; emails_actifs?: boolean }
 export type InfluencerProfile = { user_id: string; username: string | null; bio: string | null; niches: string[]; langues: string[]; verifie: boolean; note_moyenne: number; nb_avis: number; total_abonnes: number; prix_min: number | null; mediakit_theme?: string | null; mediakit_couleur?: string | null }
 export type CompanyProfile = { user_id: string; nom_entreprise: string; secteur: string | null; site_web: string | null; logo_url: string | null; description: string | null; note_moyenne: number; nb_avis: number }
 export type SocialAccount = { id: string; influencer_id: string; plateforme: string; lien_profil: string | null; abonnes: number; vues_moyennes: number; taux_engagement: number; updated_at: string }

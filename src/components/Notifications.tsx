@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Bell, BellOff, BellRing, CheckCheck, Share, X } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Bell, BellOff, BellRing, CheckCheck, Mail, Send, Share, X } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
-import { clearBadge, disablePush, enablePush, isIOS, pushState, refreshPush, type PushState } from '../lib/push'
+import { ETAPES, clearBadge, disablePush, enablePush, isIOS, pushState, refreshPush, testPush, type Etape, type PushState } from '../lib/push'
 import { Modal, Spinner, toast } from './ui'
 import { errMsg } from '../lib/supabase'
+
+let lienNotifsVu = false
 
 type Notif = { id: string; type: string; titre: string; corps: string | null; lien: string | null; lu: boolean; created_at: string }
 
@@ -43,13 +45,21 @@ function useNotifs(userId?: string) {
 }
 
 export function NotifBell({ className = '' }: { className?: string }) {
-  const { profile } = useAuth()
+  const { profile, refreshProfile } = useAuth()
   const nav = useNavigate()
+  const [params, setParams] = useSearchParams()
   const { rows, setRows } = useNotifs(profile?.id)
   const [open, setOpen] = useState(false)
   const [etat, setEtat] = useState<PushState | null>(null)
   const [busy, setBusy] = useState(false)
+  const [etape, setEtape] = useState<Etape | null>(null)
   const unread = rows.filter((r) => !r.lu).length
+
+  // lien « Gérer mes e-mails » reçu par e-mail : ouvre directement le panneau
+  useEffect(() => {
+    // la cloche existe en double (mobile + ordinateur) : une seule s'ouvre
+    if (params.get('notifs') === '1' && !lienNotifsVu) { lienNotifsVu = true; setOpen(true); params.delete('notifs'); setParams(params, { replace: true }) }
+  }, [params])
 
   useEffect(() => { refreshPush(); pushState().then(setEtat) }, [profile?.id])
   useEffect(() => { if (open) pushState().then(setEtat) }, [open])
@@ -69,9 +79,19 @@ export function NotifBell({ className = '' }: { className?: string }) {
     setBusy(true)
     try {
       if (etat === 'actif') { await disablePush(); setEtat('inactif'); toast.ok('Notifications désactivées sur cet appareil') }
-      else { const e = await enablePush(); setEtat(e); if (e === 'actif') toast.ok('Notifications activées 🔔'); else if (e === 'bloque') toast.err('Notifications bloquées dans les réglages du navigateur') }
+      else { const e = await enablePush(setEtape); setEtat(e); if (e === 'actif') toast.ok('Notifications activées 🔔'); else if (e === 'bloque') toast.err('Notifications bloquées dans les réglages du navigateur') }
     } catch (e) { toast.err(errMsg(e)) }
-    setBusy(false)
+    setBusy(false); setEtape(null)
+  }
+  const tester = async () => {
+    try { await testPush(); toast.ok('Notification de test envoyée : elle arrive dans quelques secondes') } catch (e) { toast.err(errMsg(e)) }
+  }
+  const emailsActifs = profile?.emails_actifs !== false
+  const toggleEmails = async () => {
+    const { error } = await supabase.rpc('set_emails_actifs', { p_actif: !emailsActifs })
+    if (error) return toast.err(errMsg(error))
+    await refreshProfile()
+    toast.ok(emailsActifs ? 'E-mails désactivés' : 'E-mails activés ✉️')
   }
 
   return (
@@ -81,7 +101,15 @@ export function NotifBell({ className = '' }: { className?: string }) {
         {unread > 0 && <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent-500 px-1 text-[10px] font-bold text-white ring-2 ring-white dark:ring-slate-900">{unread > 9 ? '9+' : unread}</span>}
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title="Notifications">
-        <PushCard etat={etat} busy={busy} onToggle={toggle} />
+        <PushCard etat={etat} busy={busy} etape={etape} onToggle={toggle} onTest={tester} />
+        <div className="mt-3 flex items-center gap-3 rounded-3xl border border-line p-4 dark:border-slate-800">
+          <Mail className="h-6 w-6 shrink-0 text-brand-700" />
+          <p className="flex-1 text-sm font-semibold">Recevoir aussi par e-mail les commandes, paiements et nouvelles campagnes</p>
+          <button onClick={toggleEmails} role="switch" aria-checked={emailsActifs} aria-label="E-mails"
+            className={`relative h-7 w-12 shrink-0 rounded-full transition ${emailsActifs ? 'bg-brand-700' : 'bg-slate-300'}`}>
+            <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${emailsActifs ? 'left-6' : 'left-1'}`} />
+          </button>
+        </div>
         <div className="mb-2 mt-4 flex items-center justify-between">
           <p className="text-sm font-bold text-ink-muted">{unread ? `${unread} non lue${unread > 1 ? 's' : ''}` : 'Tout est lu'}</p>
           {unread > 0 && <button onClick={markAll} className="inline-flex items-center gap-1 text-sm font-bold text-brand-700"><CheckCheck className="h-4 w-4" /> Tout marquer lu</button>}
@@ -105,7 +133,7 @@ export function NotifBell({ className = '' }: { className?: string }) {
   )
 }
 
-function PushCard({ etat, busy, onToggle }: { etat: PushState | null; busy: boolean; onToggle: () => void }) {
+function PushCard({ etat, busy, etape, onToggle, onTest }: { etat: PushState | null; busy: boolean; etape: Etape | null; onToggle: () => void; onTest: () => void }) {
   if (!etat || etat === 'non_supporte') return null
   if (etat === 'installer') return <InstallIOS />
   if (etat === 'bloque') return (
@@ -113,10 +141,15 @@ function PushCard({ etat, busy, onToggle }: { etat: PushState | null; busy: bool
       <p>Les notifications sont bloquées pour KOLABO. Autorisez-les dans les réglages de votre navigateur ou de votre téléphone (Notifications → KOLABO), puis revenez ici.</p></div>
   )
   return (
-    <div className={`flex items-center gap-3 rounded-3xl p-4 ${etat === 'actif' ? 'bg-emerald-50 text-emerald-900' : 'bg-brand-50 text-brand-900'}`}>
-      <BellRing className="h-6 w-6 shrink-0" />
-      <p className="flex-1 text-sm font-semibold">{etat === 'actif' ? 'Notifications activées sur cet appareil' : 'Recevez les messages, offres et paiements même app fermée'}</p>
-      <button onClick={onToggle} disabled={busy} className={etat === 'actif' ? 'btn-ghost py-2 text-sm' : 'btn-primary py-2 text-sm'}>{busy ? <Spinner className="h-4 w-4" /> : etat === 'actif' ? 'Désactiver' : 'Activer'}</button>
+    <div className={`rounded-3xl p-4 ${etat === 'actif' ? 'bg-emerald-50 text-emerald-900' : 'bg-brand-50 text-brand-900'}`}>
+      <div className="flex items-center gap-3">
+        <BellRing className="h-6 w-6 shrink-0" />
+        <p className="flex-1 text-sm font-semibold">{etat === 'actif' ? 'Notifications activées sur cet appareil' : 'Recevez les messages, offres et paiements même app fermée'}</p>
+        <button onClick={onToggle} disabled={busy} className={`${etat === 'actif' ? 'btn-ghost' : 'btn-primary'} shrink-0 py-2 text-sm`}>
+          {busy ? <><Spinner className="h-4 w-4" />{etape && <span className="text-xs">{ETAPES[etape]}</span>}</> : etat === 'actif' ? 'Désactiver' : 'Activer'}
+        </button>
+      </div>
+      {etat === 'actif' && <button onClick={onTest} className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-emerald-800 underline-offset-2 hover:underline"><Send className="h-4 w-4" /> Envoyer une notification de test</button>}
     </div>
   )
 }
@@ -139,6 +172,7 @@ export function PushBanner() {
   const { profile } = useAuth()
   const [etat, setEtat] = useState<PushState | null>(null)
   const [busy, setBusy] = useState(false)
+  const [etape, setEtape] = useState<Etape | null>(null)
   const KEY = 'kolabo-push-banner'
   const masque = () => { try { return Number(localStorage.getItem(KEY) ?? 0) > Date.now() } catch { return false } }
   useEffect(() => { if (profile && !masque()) pushState().then(setEtat) }, [profile?.id])
@@ -147,9 +181,9 @@ export function PushBanner() {
   const close = () => { try { localStorage.setItem(KEY, String(Date.now() + 7 * 864e5)) } catch { /* */ } setEtat(null) }
   const activer = async () => {
     setBusy(true)
-    try { const e = await enablePush(); if (e === 'actif') { toast.ok('Notifications activées 🔔'); setEtat(null) } else { setEtat(e); if (e === 'bloque') { toast.err('Notifications refusées'); close() } } }
+    try { const e = await enablePush(setEtape); if (e === 'actif') { toast.ok('Notifications activées 🔔'); setEtat(null) } else { setEtat(e); if (e === 'bloque') { toast.err('Notifications refusées'); close() } } }
     catch (e) { toast.err(errMsg(e)) }
-    setBusy(false)
+    setBusy(false); setEtape(null)
   }
   return (
     <div className="relative mb-4 rounded-4xl border border-brand-100 bg-brand-50 p-4 pr-10 dark:border-slate-800 dark:bg-slate-900">
@@ -157,7 +191,7 @@ export function PushBanner() {
       {etat === 'installer' ? <InstallIOS /> : (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="flex flex-1 items-center gap-3"><BellRing className="h-6 w-6 shrink-0 text-brand-700" /><p className="text-sm font-semibold">Activez les notifications pour ne rater aucun message, offre ou paiement.</p></div>
-          <button onClick={activer} disabled={busy} className="btn-primary py-2.5">{busy ? <Spinner className="h-4 w-4" /> : 'Activer'}</button>
+          <button onClick={activer} disabled={busy} className="btn-primary py-2.5">{busy ? <><Spinner className="h-4 w-4" />{etape && <span className="text-xs">{ETAPES[etape]}</span>}</> : 'Activer'}</button>
         </div>
       )}
     </div>
