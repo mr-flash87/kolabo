@@ -109,7 +109,7 @@ export default function Chat() {
 
   if (!conv || !other) return <PageLoader />
   return (
-    <div ref={boxRef} className="fixed inset-x-0 top-0 z-50 flex h-[100dvh] flex-col bg-panel dark:bg-slate-950 md:static md:z-auto md:h-[calc(100dvh-5.5rem)] md:bg-transparent">
+    <div ref={boxRef} className="fixed inset-x-0 top-0 z-50 flex h-[100dvh] flex-col bg-panel dark:bg-slate-950 md:static md:z-auto md:h-[calc(100dvh-8rem)] md:bg-transparent">
       <div className="flex items-center gap-3 border-b border-line bg-white px-3 pb-2.5 pt-[calc(env(safe-area-inset-top)+10px)] md:px-4 md:py-3 dark:border-slate-800 dark:bg-slate-900 md:rounded-t-3xl md:border">
         <Link to="/messages" className="rounded-full p-1 hover:bg-panel dark:hover:bg-slate-800"><ArrowLeft className="h-5 w-5" /></Link>
         <Avatar url={other.avatar} name={other.nom} size={40} />

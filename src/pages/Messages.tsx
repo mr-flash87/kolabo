@@ -37,7 +37,7 @@ export default function Messages() {
   if (!rows) return <PageLoader />
   return (
     <div className="space-y-4">
-      <h1 className="h1">Messages</h1>
+      <h1 className="h1 md:hidden">Messages</h1>
       {rows.length === 0 ? (
         <Empty icon={<MessageCircle className="h-10 w-10" />} title="Aucune conversation"
           text={profile?.role === 'entreprise' ? 'Contactez un influenceur depuis son profil pour démarrer.' : 'Les marques vous contacteront ici. Partagez votre lien media kit !'}

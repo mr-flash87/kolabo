@@ -83,7 +83,7 @@ export default function Recherche() {
 
   return (
     <div className="space-y-4">
-      <h1 className="h1">Trouver des influenceurs</h1>
+      <h1 className="h1 md:hidden">Trouver des influenceurs</h1>
       <form onSubmit={(e) => { e.preventDefault(); run(0) }} className="flex gap-2">
         <div className="relative flex-1"><Search className="absolute left-3 top-3 h-4 w-4 text-ink-muted" /><input className="input pl-9" placeholder="Nom d'utilisateur, mot-clé…" value={f.q} onChange={sel('q')} /></div>
         <button type="button" onClick={() => setShowFilters(!showFilters)} className="btn-ghost md:hidden"><SlidersHorizontal className="h-4 w-4" /></button>

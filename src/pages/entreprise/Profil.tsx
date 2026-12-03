@@ -38,7 +38,7 @@ export default function ProfilEntreprise() {
 
   return (
     <div className="space-y-5">
-      <h1 className="h1">Profil de l'entreprise</h1>
+      <h1 className="h1 md:hidden">Profil de l'entreprise</h1>
       <form onSubmit={save} className="card space-y-4">
         <div className="flex items-center gap-4">
           <label className="relative cursor-pointer">

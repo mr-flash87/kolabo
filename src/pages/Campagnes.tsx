@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Calendar, Megaphone, Plus, Users } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
@@ -14,7 +14,9 @@ export default function Campagnes() {
   const { profile } = useAuth()
   const isCompany = profile?.role === 'entreprise'
   const [rows, setRows] = useState<Row[] | null>(null)
-  const [open, setOpen] = useState(false)
+  const [qs, setQs] = useSearchParams()
+  const [open, setOpen] = useState(qs.get('nouvelle') === '1')
+  useEffect(() => { if (qs.get('nouvelle') === '1') { setOpen(true); setQs({}, { replace: true }) } }, [qs])
   const [filter, setFilter] = useState('')
 
   const load = async () => {
@@ -37,7 +39,7 @@ export default function Campagnes() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="h1">{isCompany ? 'Mes campagnes' : 'Campagnes ouvertes'}</h1>
+        <h1 className="h1 md:hidden">{isCompany ? 'Mes campagnes' : 'Campagnes ouvertes'}</h1>
         {isCompany && <button className="btn-accent" onClick={() => setOpen(true)}><Plus className="h-4 w-4" /> Nouvelle</button>}
       </div>
       {!isCompany && (

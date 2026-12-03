@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Home, Search, MessageCircle, ClipboardList, User, Megaphone, Shield, LogOut, Wallet, Heart } from 'lucide-react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { ClipboardList, ExternalLink, Heart, Home, LogOut, Megaphone, MessageCircle, Plus, Search, Shield, User, Wallet, type LucideIcon } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import Logo from './Logo'
@@ -8,11 +8,28 @@ import { AnnonceBar } from './Annonce'
 import { NotifBell, PushBanner } from './Notifications'
 import { Avatar } from './ui'
 
+type Item = { to: string; icon: LucideIcon; label: string; badge?: number }
+
+const TITRES: [RegExp, string, string?][] = [
+  [/^\/accueil/, 'Tableau de bord'],
+  [/^\/recherche/, 'Trouver des créateurs', 'Filtrez par réseau, niche, pays et budget'],
+  [/^\/favoris/, 'Favoris', 'Les créateurs que vous suivez'],
+  [/^\/campagnes\/.+/, 'Campagne'],
+  [/^\/campagnes/, 'Campagnes'],
+  [/^\/messages/, 'Messages'],
+  [/^\/commandes\/.+/, 'Détail de la commande'],
+  [/^\/commandes/, 'Commandes', 'Suivez vos collaborations et paiements'],
+  [/^\/profil/, 'Mon profil'],
+  [/^\/gains/, 'Mes gains', 'Solde, séquestre et retraits Mobile Money'],
+  [/^\/admin/, 'Administration'],
+]
+
 export default function Layout() {
   const { profile, signOut } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [unread, setUnread] = useState(0)
+  const [username, setUsername] = useState<string | null>(null)
 
   useEffect(() => {
     if (!profile) return
@@ -27,10 +44,14 @@ export default function Layout() {
     return () => { supabase.removeChannel(ch) }
   }, [profile, location.pathname])
 
+  useEffect(() => {
+    if (profile?.role === 'influenceur') supabase.from('influencer_profiles').select('username').eq('user_id', profile.id).maybeSingle().then(({ data }) => setUsername(data?.username ?? null))
+  }, [profile])
+
   if (!profile) return null
   const r = profile.role
-  const items = r === 'admin'
-    ? [{ to: '/admin', icon: Shield, label: 'Admin' }, { to: '/messages', icon: MessageCircle, label: 'Messages' }, { to: '/commandes', icon: ClipboardList, label: 'Commandes' }]
+  const principal: Item[] = r === 'admin'
+    ? [{ to: '/admin', icon: Shield, label: 'Administration' }, { to: '/messages', icon: MessageCircle, label: 'Messages' }, { to: '/commandes', icon: ClipboardList, label: 'Commandes' }]
     : [
         { to: '/accueil', icon: Home, label: 'Accueil' },
         r === 'entreprise' ? { to: '/recherche', icon: Search, label: 'Recherche' } : { to: '/campagnes', icon: Megaphone, label: 'Campagnes' },
@@ -38,65 +59,114 @@ export default function Layout() {
         { to: '/commandes', icon: ClipboardList, label: 'Commandes' },
         { to: '/profil', icon: User, label: 'Profil' },
       ]
-  const extra = r === 'influenceur'
+  const extra: Item[] = r === 'influenceur'
     ? [{ to: '/gains', icon: Wallet, label: 'Mes gains' }]
     : r === 'entreprise' ? [{ to: '/campagnes', icon: Megaphone, label: 'Mes campagnes' }, { to: '/favoris', icon: Heart, label: 'Favoris' }] : []
 
-  const linkCls = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-bold transition ${isActive ? 'bg-brand-700 text-white shadow-glow' : 'text-ink-soft hover:bg-panel dark:text-slate-300 dark:hover:bg-slate-800'}`
+  const [titre, sousTitre] = (TITRES.find(([re]) => re.test(location.pathname)) ?? [null, 'KOLABO']).slice(1) as [string, string?]
+  const nomRole = r === 'influenceur' ? 'Créateur' : r === 'entreprise' ? 'Marque' : 'Administrateur'
+  const deco = async () => { await signOut(); navigate('/') }
+  const enChat = /^\/messages\/.+/.test(location.pathname)
+
+  const navCls = ({ isActive }: { isActive: boolean }) =>
+    `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold transition ${isActive ? 'bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-200' : 'text-ink-soft hover:bg-panel hover:text-ink dark:text-slate-300 dark:hover:bg-slate-800'}`
+  const lien = (i: Item) => (
+    <NavLink key={i.to + i.label} to={i.to} className={navCls}>
+      {({ isActive }) => <>
+        {isActive && <span className="absolute -left-4 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-brand-700" />}
+        <i.icon className={`h-[18px] w-[18px] ${isActive ? '' : 'text-ink-muted group-hover:text-ink'}`} /> {i.label}
+        {i.badge ? <span className="ml-auto rounded-full bg-brand-700 px-2 py-0.5 text-[11px] font-bold leading-none text-white">{i.badge}</span> : null}
+      </>}
+    </NavLink>
+  )
+
+  // action rapide de la barre du haut
+  const action = r === 'influenceur'
+    ? (username ? <a href={`/@${username}`} target="_blank" className="btn-ghost hidden h-10 px-4 text-sm lg:inline-flex"><ExternalLink className="h-4 w-4" /> Mon media kit</a> : null)
+    : r === 'entreprise' ? <Link to="/campagnes?nouvelle=1" className="btn-primary hidden h-10 px-4 text-sm lg:inline-flex"><Plus className="h-4 w-4" /> Nouvelle campagne</Link> : null
 
   return (
-    <div className="min-h-screen md:flex md:gap-3 md:p-3">
-      {/* Menu latéral flottant (ordinateur) */}
-      <aside className="sticky top-3 hidden h-[calc(100vh-1.5rem)] w-64 shrink-0 flex-col rounded-4xl border border-line bg-white p-4 shadow-soft dark:border-slate-800 dark:bg-slate-900 md:flex">
-        <div className="mb-8 flex items-center justify-between pl-2 pt-1"><Logo /><NotifBell /></div>
-        <nav className="flex flex-1 flex-col gap-1">
-          {[...items, ...extra].map((i) => (
-            <NavLink key={i.to + i.label} to={i.to} className={linkCls}>
-              <i.icon className="h-5 w-5" /> {i.label}
-              {'badge' in i && (i as { badge?: number }).badge ? <span className="ml-auto rounded-full bg-accent-500 px-2 text-xs text-white">{(i as { badge?: number }).badge}</span> : null}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="flex items-center gap-3 rounded-2xl bg-panel p-3 dark:bg-slate-800">
-          <Avatar url={profile.avatar_url} name={profile.nom_complet} size={36} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold">{profile.nom_complet || 'Mon compte'}</p>
-            <p className="text-xs font-semibold capitalize text-ink-muted">{profile.role}</p>
+    <div className="min-h-[100dvh] bg-canvas dark:bg-slate-950 md:flex">
+      {/* ===== Menu latéral (ordinateur) ===== */}
+      <aside className="sticky top-0 hidden h-[100dvh] w-[260px] shrink-0 flex-col border-r border-line bg-white px-4 py-5 dark:border-slate-800 dark:bg-slate-900 md:flex">
+        <Link to="/accueil" className="mb-7 px-2"><Logo size={30} /></Link>
+        <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-ink-muted">Menu</p>
+        <nav className="flex flex-col gap-0.5">{principal.map(lien)}</nav>
+        {extra.length > 0 && <>
+          <p className="mb-2 mt-6 px-3 text-[11px] font-bold uppercase tracking-wider text-ink-muted">{r === 'influenceur' ? 'Argent' : 'Marketing'}</p>
+          <nav className="flex flex-col gap-0.5">{extra.map(lien)}</nav>
+        </>}
+
+        <div className="mt-auto space-y-3">
+          {r === 'influenceur' && (
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 to-[#5B3BF7] p-4 text-white">
+              <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-white/15" />
+              <p className="relative text-sm font-bold">Votre media kit</p>
+              <p className="relative mt-0.5 text-xs text-white/80">Partagez-le dans votre bio pour recevoir des offres.</p>
+              <Link to={username ? `/@${username}` : '/profil'} target={username ? '_blank' : undefined} className="relative mt-3 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-brand-700">{username ? 'Voir ma page' : 'Le créer'} <ExternalLink className="h-3 w-3" /></Link>
+            </div>
+          )}
+          {r === 'entreprise' && (
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-700 to-[#5B3BF7] p-4 text-white">
+              <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-white/15" />
+              <p className="relative text-sm font-bold">Lancez une campagne</p>
+              <p className="relative mt-0.5 text-xs text-white/80">Les créateurs concernés sont prévenus tout de suite.</p>
+              <Link to="/campagnes?nouvelle=1" className="relative mt-3 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-brand-700"><Plus className="h-3 w-3" /> Publier</Link>
+            </div>
+          )}
+          <div className="flex items-center gap-3 rounded-2xl border border-line p-2.5 dark:border-slate-800">
+            <Avatar url={profile.avatar_url} name={profile.nom_complet} size={36} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold">{profile.nom_complet || 'Mon compte'}</p>
+              <p className="text-xs font-medium text-ink-muted">{nomRole}</p>
+            </div>
+            <button onClick={deco} title="Déconnexion" className="rounded-lg p-2 text-ink-muted hover:bg-panel hover:text-red-600 dark:hover:bg-slate-800"><LogOut className="h-4 w-4" /></button>
           </div>
-          <button onClick={async () => { await signOut(); navigate('/') }} title="Déconnexion" className="rounded-full p-2 text-ink-muted hover:bg-white dark:hover:bg-slate-700"><LogOut className="h-4 w-4" /></button>
         </div>
       </aside>
 
-      {/* En-tête flottant (mobile) */}
-      <header className="sticky top-2 z-30 mx-2 mt-2 flex items-center justify-between rounded-full border border-line bg-white/90 py-2 pl-4 pr-2 shadow-float backdrop-blur dark:border-slate-800 dark:bg-slate-900/90 md:hidden">
-        <Logo size={26} />
-        <div className="flex items-center gap-1">
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* ===== Barre du haut (ordinateur) ===== */}
+        <header className="sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-line bg-white/85 px-8 backdrop-blur dark:border-slate-800 dark:bg-slate-900/85 md:flex">
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-lg font-extrabold leading-tight">{titre}</h1>
+            {sousTitre && <p className="truncate text-xs text-ink-muted">{sousTitre}</p>}
+          </div>
+          {action}
           <NotifBell />
-          {extra.map((i) => (
-            <NavLink key={i.to} to={i.to} className={({ isActive }) => `rounded-full p-2.5 ${isActive ? 'bg-brand-50 text-brand-700' : 'text-ink-soft dark:text-slate-300'}`} title={i.label}><i.icon className="h-5 w-5" /></NavLink>
-          ))}
-          <button onClick={async () => { await signOut(); navigate('/') }} className="rounded-full p-2.5 text-ink-soft dark:text-slate-300" title="Déconnexion"><LogOut className="h-5 w-5" /></button>
-        </div>
-      </header>
+          <Link to={r === 'admin' ? '/admin' : '/profil'} className="rounded-full ring-2 ring-transparent transition hover:ring-brand-100"><Avatar url={profile.avatar_url} name={profile.nom_complet} size={36} /></Link>
+        </header>
 
-      <main className="pb-safe mx-auto w-full max-w-5xl flex-1 px-4 py-5 md:rounded-4xl md:bg-panel/60 md:px-8 md:py-8 md:pb-8 dark:md:bg-transparent">
-        {profile.suspendu && (
-          <div className="mb-4 rounded-2xl bg-red-50 p-3 text-sm font-semibold text-red-700 dark:bg-red-950 dark:text-red-200">Votre compte est suspendu. Contactez le support KOLABO.</div>
-        )}
-        <AnnonceBar className="mb-4" />
+        {/* ===== En-tête (mobile) ===== */}
+        <header className={`sticky top-0 z-30 flex items-center justify-between border-b border-line bg-white/90 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+8px)] backdrop-blur dark:border-slate-800 dark:bg-slate-900/90 md:hidden ${enChat ? 'hidden' : ''}`}>
+          <Link to="/accueil"><Logo size={26} /></Link>
+          <div className="flex items-center">
+            <NotifBell />
+            {extra.map((i) => (
+              <NavLink key={i.to} to={i.to} className={({ isActive }) => `rounded-full p-2.5 ${isActive ? 'bg-brand-50 text-brand-700' : 'text-ink-soft dark:text-slate-300'}`} title={i.label}><i.icon className="h-5 w-5" /></NavLink>
+            ))}
+            <button onClick={deco} className="rounded-full p-2.5 text-ink-soft dark:text-slate-300" title="Déconnexion"><LogOut className="h-5 w-5" /></button>
+          </div>
+        </header>
+
+        <main className="pb-safe mx-auto w-full max-w-6xl flex-1 px-4 py-5 md:px-8 md:py-8 md:pb-10">
+          {profile.suspendu && (
+            <div className="mb-4 rounded-2xl bg-red-50 p-3 text-sm font-semibold text-red-700 dark:bg-red-950 dark:text-red-200">Votre compte est suspendu. Contactez le support KOLABO.</div>
+          )}
+          <AnnonceBar className="mb-4" />
           <PushBanner />
-        <Outlet />
-      </main>
+          <Outlet />
+        </main>
+      </div>
 
-      {/* Barre du bas collée en bas de l'écran (mobile) */}
+      {/* ===== Barre du bas (mobile) ===== */}
       <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-white/95 px-1 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 md:hidden">
-        {items.map((i) => (
+        {principal.map((i) => (
           <NavLink key={i.to} to={i.to} className={({ isActive }) => `relative flex flex-1 flex-col items-center gap-0.5 py-1 text-[10px] font-bold transition ${isActive ? 'text-brand-700' : 'text-ink-muted'}`}>
             {({ isActive }) => <>
-            <span className={`flex h-8 w-14 items-center justify-center rounded-full transition ${isActive ? 'bg-brand-50 dark:bg-brand-900/40' : ''}`}><i.icon className="h-5 w-5" /></span>
-            {i.label}
-            {'badge' in i && (i as { badge?: number }).badge ? <span className="absolute right-[22%] top-0 h-4 min-w-4 rounded-full bg-accent-500 px-1 text-[10px] leading-4 text-white ring-2 ring-white">{(i as { badge?: number }).badge}</span> : null}
+              <span className={`flex h-8 w-14 items-center justify-center rounded-full transition ${isActive ? 'bg-brand-50 dark:bg-brand-900/40' : ''}`}><i.icon className="h-5 w-5" /></span>
+              {i.label}
+              {i.badge ? <span className="absolute right-[22%] top-0 h-4 min-w-4 rounded-full bg-accent-500 px-1 text-[10px] leading-4 text-white ring-2 ring-white">{i.badge}</span> : null}
             </>}
           </NavLink>
         ))}

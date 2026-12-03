@@ -47,7 +47,7 @@ export default function Gains() {
   if (!w) return <PageLoader />
   return (
     <div className="space-y-5">
-      <h1 className="h1">Mes gains</h1>
+      <h1 className="h1 md:hidden">Mes gains</h1>
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="card bg-gradient-to-br from-emerald-600 to-emerald-800 text-white sm:col-span-2">
           <div className="flex items-center gap-2 text-sm text-emerald-100"><Wallet className="h-4 w-4" /> Disponible au retrait</div>

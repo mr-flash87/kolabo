@@ -16,7 +16,7 @@ export default function Favoris() {
   if (!rows) return <PageLoader />
   return (
     <div className="space-y-4">
-      <h1 className="h1">Mes favoris</h1>
+      <h1 className="h1 md:hidden">Mes favoris</h1>
       {rows.length === 0 ? <Empty icon={<Heart className="h-10 w-10" />} title="Aucun favori" text="Ajoutez des influenceurs en favoris depuis leur profil." action={<Link to="/recherche" className="btn-primary">Rechercher</Link>} />
         : <div className="grid gap-3 md:grid-cols-2">{rows.map((r) => <InfluencerCard key={r.user_id} r={r} />)}</div>}
     </div>

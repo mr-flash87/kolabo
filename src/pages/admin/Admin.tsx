@@ -39,7 +39,7 @@ export default function Admin() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="h1">Administration</h1>
+        <h1 className="h1 md:hidden">Administration</h1>
       </div>
 
       {/* Mobile : sélecteur */}

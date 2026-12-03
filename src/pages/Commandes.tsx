@@ -28,7 +28,7 @@ export default function Commandes() {
   const isInf = profile?.role === 'influenceur'
   return (
     <div className="space-y-4">
-      <h1 className="h1">Commandes</h1>
+      <h1 className="h1 md:hidden">Commandes</h1>
       <Tabs value={tab} onChange={setTab} tabs={[
         { id: 'actives', label: 'En cours', count: rows.filter((o) => GROUPES.actives.includes(o.statut)).length },
         { id: 'terminees', label: 'Terminées' }, { id: 'autres', label: 'Annulées' },

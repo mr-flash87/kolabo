@@ -30,7 +30,7 @@ export default function Dashboard({ s, go, reload }: { s: any; go: (t: Section) 
     { n: s.paiements_a_rembourser, label: 'paiements à rembourser', icon: AlertTriangle, go: 'paiements' as Section },
   ].filter((t) => t.n > 0)
 
-  const max = Math.max(1, ...s.volume_30j.map((d: any) => d.montant))
+  const max = Math.max(1, ...(s.volume_30j ?? []).map((d: any) => d.montant))
   const maxI = Math.max(1, ...(s.inscriptions_30j ?? []).map((d: any) => d.n))
 
   return (
@@ -72,7 +72,7 @@ export default function Dashboard({ s, go, reload }: { s: any; go: (t: Section) 
           <p className="mb-3 font-bold">Volume payé · 30 jours</p>
           {s.volume_30j.length === 0 ? <p className="muted">Aucun paiement sur la période.</p> : (
             <div className="flex h-36 items-end gap-1">
-              {s.volume_30j.map((d: any) => (
+              {(s.volume_30j ?? []).map((d: any) => (
                 <div key={d.jour} title={`${d.jour} · ${fcfa(d.montant)}`} className="flex-1 rounded-t bg-brand-700" style={{ height: `${Math.max(4, (d.montant / max) * 140)}px` }} />
               ))}
             </div>
@@ -82,7 +82,7 @@ export default function Dashboard({ s, go, reload }: { s: any; go: (t: Section) 
           <p className="mb-3 font-bold">Inscriptions · 30 jours</p>
           {!s.inscriptions_30j?.length ? <p className="muted">Aucune inscription sur la période.</p> : (
             <div className="flex h-36 items-end gap-1">
-              {s.inscriptions_30j.map((d: any) => (
+              {(s.inscriptions_30j ?? []).map((d: any) => (
                 <div key={d.jour} title={`${d.jour} · ${d.n}`} className="flex-1 rounded-t bg-ink" style={{ height: `${Math.max(4, (d.n / maxI) * 140)}px` }} />
               ))}
             </div>
@@ -91,15 +91,15 @@ export default function Dashboard({ s, go, reload }: { s: any; go: (t: Section) 
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
-        <Top title="Top influenceurs (gains validés)" rows={s.top_influenceurs.map((t: any) => [t.nom_complet + (t.username ? ` · @${t.username}` : ''), t.montant, t.nb])} />
-        <Top title="Top entreprises (dépenses)" rows={s.top_entreprises.map((t: any) => [t.nom, t.montant, t.nb])} />
+        <Top title="Top influenceurs (gains validés)" rows={(s.top_influenceurs ?? []).map((t: any) => [t.nom_complet + (t.username ? ` · @${t.username}` : ''), t.montant, t.nb])} />
+        <Top title="Top entreprises (dépenses)" rows={(s.top_entreprises ?? []).map((t: any) => [t.nom, t.montant, t.nb])} />
       </div>
 
       <div className="card">
         <p className="mb-3 font-bold">Commandes par statut</p>
         <div className="flex flex-wrap gap-2">
           {Object.keys(s.commandes_par_statut).length === 0 && <p className="muted">Aucune commande.</p>}
-          {Object.entries(s.commandes_par_statut).map(([k, v]) => <span key={k} className="flex items-center gap-1"><StatusBadge statut={k} /><b>{String(v)}</b></span>)}
+          {Object.entries(s.commandes_par_statut ?? {}).map(([k, v]) => <span key={k} className="flex items-center gap-1"><StatusBadge statut={k} /><b>{String(v)}</b></span>)}
         </div>
         <p className="mt-3 text-xs text-ink-muted">{compact(s.messages_masques)} message(s) avec coordonnées masquées</p>
       </div>

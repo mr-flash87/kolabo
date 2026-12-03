@@ -18,7 +18,7 @@ export default function ProfilInfluenceur() {
   const [tab, setTab] = useState<Tab>(TABS.includes(qs.get('tab') as Tab) ? (qs.get('tab') as Tab) : 'infos')
   return (
     <div className="space-y-5">
-      <h1 className="h1">Mon profil</h1>
+      <h1 className="h1 md:hidden">Mon profil</h1>
       <Tabs value={tab} onChange={setTab} tabs={[
         { id: 'infos', label: 'Informations' }, { id: 'reseaux', label: 'Réseaux' },
         { id: 'stats', label: 'Statistiques' }, { id: 'tarifs', label: 'Tarifs' }, { id: 'apparence', label: 'Media kit' },
