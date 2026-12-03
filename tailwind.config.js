@@ -13,7 +13,7 @@ export default {
         panel: '#F6F7F9',
         line: '#E3E8F1',
       },
-      fontFamily: { sans: ['Urbanist', 'Inter', 'system-ui', 'sans-serif'] },
+      fontFamily: { sans: ['Urbanist', 'Inter', 'system-ui', 'sans-serif'], serif: ['"Playfair Display"', 'Georgia', 'serif'] },
       borderRadius: { '4xl': '2rem' },
       boxShadow: {
         glow: '0 10px 30px -8px rgba(35, 91, 247, 0.55)',

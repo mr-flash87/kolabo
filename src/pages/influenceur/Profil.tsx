@@ -1,27 +1,33 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Camera, ExternalLink, ImagePlus, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
+import { COULEURS, THEMES, type ThemeId } from '../mediakit/parts'
 import { errMsg, supabase, uploadImage } from '../../lib/supabase'
 import { calcOffre, NICHES, PAYS, PLATEFORMES, SERVICE_TYPES, plateformeLabel, serviceTypeLabel } from '../../lib/constants'
 import { compact, dateFr, fcfa, slugify } from '../../lib/format'
 import type { InfluencerProfile, Screenshot, Service, SocialAccount } from '../../lib/types'
+import { SETTINGS, pct } from '../../lib/settings'
 import { Avatar, Empty, Field, Modal, PageLoader, PlatformPill, Spinner, Tabs, toast } from '../../components/ui'
 
-type Tab = 'infos' | 'reseaux' | 'stats' | 'tarifs'
+type Tab = 'infos' | 'reseaux' | 'stats' | 'tarifs' | 'apparence'
+const TABS: Tab[] = ['infos', 'reseaux', 'stats', 'tarifs', 'apparence']
 
 export default function ProfilInfluenceur() {
-  const [tab, setTab] = useState<Tab>('infos')
+  const [qs] = useSearchParams()
+  const [tab, setTab] = useState<Tab>(TABS.includes(qs.get('tab') as Tab) ? (qs.get('tab') as Tab) : 'infos')
   return (
     <div className="space-y-5">
       <h1 className="h1">Mon profil</h1>
       <Tabs value={tab} onChange={setTab} tabs={[
         { id: 'infos', label: 'Informations' }, { id: 'reseaux', label: 'Réseaux' },
-        { id: 'stats', label: 'Statistiques' }, { id: 'tarifs', label: 'Tarifs' },
+        { id: 'stats', label: 'Statistiques' }, { id: 'tarifs', label: 'Tarifs' }, { id: 'apparence', label: 'Media kit' },
       ]} />
       {tab === 'infos' && <Infos />}
       {tab === 'reseaux' && <Reseaux />}
       {tab === 'stats' && <Stats />}
       {tab === 'tarifs' && <Tarifs />}
+      {tab === 'apparence' && <Apparence />}
     </div>
   )
 }
@@ -239,7 +245,7 @@ function Tarifs() {
     e.preventDefault()
     if (!edit) return
     const row = { influencer_id: profile!.id, titre: edit.titre, plateforme: edit.plateforme, type: edit.type, description: edit.description ?? '', prix: Number(edit.prix), delai_jours: Number(edit.delai_jours), actif: edit.actif ?? true }
-    if (row.prix < 1000) return toast.err('Prix minimum : 1 000 FCFA')
+    if (row.prix < SETTINGS.prix_min) return toast.err(`Prix minimum : ${fcfa(SETTINGS.prix_min)}`)
     const { error } = edit.id ? await supabase.from('services').update(row).eq('id', edit.id) : await supabase.from('services').insert(row)
     if (error) return toast.err(error.message)
     setEdit(null); load(); toast.ok('Prestation enregistrée')
@@ -283,11 +289,88 @@ function Tarifs() {
               <Field label="Prix (FCFA)"><input className="input" type="number" min={1000} step={500} required value={edit.prix ?? ''} onChange={(e) => setEdit({ ...edit, prix: Number(e.target.value) })} /></Field>
               <Field label="Délai (jours)"><input className="input" type="number" min={1} max={90} required value={edit.delai_jours ?? 3} onChange={(e) => setEdit({ ...edit, delai_jours: Number(e.target.value) })} /></Field>
             </div>
-            {Number(edit.prix) > 0 && <p className="rounded-xl bg-brand-50 p-3 text-sm dark:bg-brand-900/30">Vous recevrez <b>{fcfa(net)}</b> (commission KOLABO 10 %).</p>}
+            {Number(edit.prix) > 0 && <p className="rounded-xl bg-brand-50 p-3 text-sm dark:bg-brand-900/30">Vous recevrez <b>{fcfa(net)}</b> (commission KOLABO {pct(SETTINGS.commission_influenceur_pct)}).</p>}
             <button className="btn-primary w-full">Enregistrer</button>
           </form>
         )}
       </Modal>
+    </div>
+  )
+}
+
+/* Mini-aperçu schématique de chaque modèle */
+function Mini({ id, c }: { id: ThemeId; c: string }) {
+  const bar = (w: string, cls = 'bg-current opacity-20') => <div className={`h-1.5 rounded-full ${cls}`} style={{ width: w }} />
+  const box = 'relative h-36 overflow-hidden rounded-2xl'
+  if (id === 'classique') return <div className={`${box} bg-panel`}><div className="h-10" style={{ background: c }} /><div className="mx-3 -mt-4 space-y-1.5 rounded-xl bg-white p-2 shadow-sm"><div className="h-6 w-6 rounded-full" style={{ background: c }} />{bar('70%')}{bar('45%')}</div><div className="mx-3 mt-2 grid grid-cols-3 gap-1"><div className="h-6 rounded-md" style={{ background: c }} /><div className="h-6 rounded-md bg-white" /><div className="h-6 rounded-md bg-white" /></div></div>
+  if (id === 'minimal') return <div className={`${box} space-y-2 border border-line bg-white p-3 text-black`}><div className="h-5 w-5 rounded-full bg-neutral-300" /><div className="h-3 w-3/4 rounded bg-black" />{bar('50%')}<div className="flex gap-3 border-y border-neutral-200 py-1.5"><div className="h-3 w-6 rounded bg-black" /><div className="h-3 w-6 rounded bg-black" /><div className="h-3 w-6 rounded bg-black" /></div><div className="h-1.5 w-1/3 rounded" style={{ background: c }} /></div>
+  if (id === 'nuit') return <div className={`${box} flex flex-col items-center gap-1.5 bg-[#07070D] p-3 text-white`}><div className="absolute -left-6 -top-6 h-20 w-20 rounded-full opacity-60 blur-2xl" style={{ background: c }} /><div className="relative h-8 w-8 rounded-full border-2" style={{ borderColor: c }} />{bar('55%', 'bg-white/60')}<div className="relative mt-1 w-full rounded-xl border border-white/10 bg-white/5 py-1.5 text-center text-sm font-black" style={{ color: c }}>12K</div><div className="grid w-full grid-cols-2 gap-1"><div className="h-5 rounded-lg bg-white/10" /><div className="h-5 rounded-lg bg-white/10" /></div></div>
+  if (id === 'magazine') return <div className={`${box} bg-[#F4EFE6] p-3 text-[#1D1A16]`}><div className="mb-2 border-b border-[#1D1A16] pb-1 font-serif text-[9px] italic">Media kit</div><div className="flex gap-2"><div className="h-20 w-14 bg-[#1D1A16]/20" /><div className="flex-1 space-y-1.5"><div className="h-1 w-8" style={{ background: c }} /><div className="font-serif text-sm font-extrabold leading-none">Aïcha<br />Koné</div>{bar('90%')}{bar('70%')}</div></div></div>
+  if (id === 'soleil') return <div className={`${box} bg-[#FFF6EC]`}><div className="flex h-16 justify-center rounded-b-3xl pt-2" style={{ background: `linear-gradient(135deg,#FF8A00,#FF2E63 60%,${c})` }}><div className="h-9 w-9 rounded-full border-2 border-white bg-white/40" /></div><div className="mx-2 -mt-3 grid grid-cols-3 gap-1"><div className="h-9 rounded-2xl bg-[#2B1B12]" /><div className="h-9 rounded-2xl bg-white shadow" /><div className="h-9 rounded-2xl bg-white shadow" /></div><div className="mx-2 mt-1.5 h-5 rounded-2xl bg-white" /></div>
+  return <div className={`${box} flex flex-col items-center gap-1.5 p-3`} style={{ background: `linear-gradient(180deg,${c},${c} 30%,#0F0F14)` }}><div className="h-8 w-8 rounded-full border-2 border-white/80 bg-white/30" /><div className="h-1.5 w-1/2 rounded-full bg-white/70" /><div className="h-4 w-full rounded-full bg-white" /><div className="h-4 w-full rounded-full bg-white" /><div className="h-4 w-full rounded-full bg-white/20" /></div>
+}
+
+function Apparence() {
+  const { profile } = useAuth()
+  const [inf, setInf] = useState<InfluencerProfile | null>(null)
+  const [theme, setTheme] = useState<ThemeId>('classique')
+  const [couleur, setCouleur] = useState('#235BF7')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    if (!profile) return
+    supabase.from('influencer_profiles').select('*').eq('user_id', profile.id).single().then(({ data }) => {
+      const d = data as InfluencerProfile
+      setInf(d)
+      if (THEMES.some((t) => t.id === d?.mediakit_theme)) setTheme(d.mediakit_theme as ThemeId)
+      if (d?.mediakit_couleur) setCouleur(d.mediakit_couleur)
+    })
+  }, [profile])
+  if (!profile || !inf) return <PageLoader />
+  const valide = /^#[0-9a-fA-F]{6}$/.test(couleur)
+  const save = async () => {
+    if (!valide) return toast.err('Couleur invalide (format #RRGGBB)')
+    setBusy(true)
+    const { error } = await supabase.from('influencer_profiles').update({ mediakit_theme: theme, mediakit_couleur: couleur }).eq('user_id', profile.id)
+    setBusy(false)
+    if (error) return toast.err(errMsg(error))
+    setInf({ ...inf, mediakit_theme: theme, mediakit_couleur: couleur })
+    toast.ok('Modèle enregistré')
+  }
+  const apercu = inf.username ? `/@${inf.username}?theme=${theme}&couleur=${couleur.replace('#', '')}` : null
+  const change = inf.mediakit_theme !== theme || (inf.mediakit_couleur ?? '#235BF7') !== couleur
+
+  return (
+    <div className="space-y-4">
+      <section className="card space-y-3">
+        <div><h2 className="font-extrabold">Choisissez le modèle de votre media kit</h2><p className="muted">C'est la page que voient les marques quand vous partagez votre lien{inf.username ? ` kolabo…/@${inf.username}` : ''}.</p></div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          {THEMES.map((t) => (
+            <button key={t.id} type="button" onClick={() => setTheme(t.id)} className={`rounded-3xl border-2 p-2 text-left transition ${theme === t.id ? 'border-brand-700 bg-brand-50' : 'border-line hover:border-ink/30'}`}>
+              <Mini id={t.id} c={valide ? couleur : '#235BF7'} />
+              <p className="mt-2 px-1 font-bold">{t.label}{inf.mediakit_theme === t.id && <span className="ml-1 text-xs font-semibold text-brand-700">· actuel</span>}</p>
+              <p className="px-1 pb-1 text-xs text-ink-muted">{t.desc}</p>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="card space-y-3">
+        <h2 className="font-extrabold">Couleur principale</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          {COULEURS.map((c) => (
+            <button key={c} type="button" onClick={() => setCouleur(c)} aria-label={c} className={`h-10 w-10 rounded-full ring-offset-2 transition ${couleur.toLowerCase() === c.toLowerCase() ? 'ring-2 ring-ink' : ''}`} style={{ background: c }} />
+          ))}
+          <label className="flex items-center gap-2 rounded-full border border-line py-1 pl-1 pr-3 text-sm">
+            <input type="color" value={valide ? couleur : '#235BF7'} onChange={(e) => setCouleur(e.target.value.toUpperCase())} className="h-8 w-8 cursor-pointer rounded-full border-0 bg-transparent p-0" />
+            <input className="w-20 bg-transparent font-mono uppercase outline-none" value={couleur} maxLength={7} onChange={(e) => setCouleur(e.target.value.startsWith('#') ? e.target.value : `#${e.target.value}`)} />
+          </label>
+        </div>
+      </section>
+
+      <div className="sticky bottom-24 z-10 flex flex-wrap justify-end gap-2 md:bottom-4">
+        {apercu ? <Link to={apercu} target="_blank" className="btn-ghost bg-white shadow"><ExternalLink className="h-4 w-4" /> Aperçu</Link> : <p className="muted self-center">Choisissez un nom d'utilisateur dans « Informations » pour avoir un lien.</p>}
+        <button className="btn-primary px-8 py-3" disabled={busy || !change} onClick={save}>{busy ? <Spinner /> : 'Enregistrer'}</button>
+      </div>
     </div>
   )
 }

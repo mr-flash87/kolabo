@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase'
 import { PAYS, operateurLabel } from '../../lib/constants'
 import { dateHeure, fcfa } from '../../lib/format'
 import type { Wallet as W, Withdrawal } from '../../lib/types'
+import { SETTINGS } from '../../lib/settings'
 import { Field, Modal, PageLoader, Spinner, Tabs, toast } from '../../components/ui'
 
 type Tx = { id: string; type: string; montant: number; libelle: string; created_at: string }
@@ -51,7 +52,7 @@ export default function Gains() {
         <div className="card bg-gradient-to-br from-emerald-600 to-emerald-800 text-white sm:col-span-2">
           <div className="flex items-center gap-2 text-sm text-emerald-100"><Wallet className="h-4 w-4" /> Disponible au retrait</div>
           <p className="mt-1 text-3xl font-extrabold">{fcfa(w.solde_disponible)}</p>
-          <button className="btn mt-4 bg-white text-emerald-800 hover:bg-emerald-50" disabled={w.solde_disponible < 1000} onClick={() => setOpen(true)}><ArrowDownToLine className="h-4 w-4" /> Retirer vers Mobile Money</button>
+          <button className="btn mt-4 bg-white text-emerald-800 hover:bg-emerald-50" disabled={w.solde_disponible < SETTINGS.retrait_min} onClick={() => setOpen(true)}><ArrowDownToLine className="h-4 w-4" /> Retirer vers Mobile Money</button>
         </div>
         <div className="card">
           <div className="flex items-center gap-2 text-sm text-ink-muted"><Clock className="h-4 w-4" /> En séquestre</div>
@@ -84,8 +85,8 @@ export default function Gains() {
       )}
       <Modal open={open} onClose={() => setOpen(false)} title="Retirer mes gains">
         <form onSubmit={submit} className="space-y-3">
-          <Field label="Montant (FCFA)" hint={`Minimum 1 000 FCFA · Disponible ${fcfa(w.solde_disponible)}`}>
-            <input className="input" type="number" min={1000} max={w.solde_disponible} required value={f.montant} onChange={(e) => setF({ ...f, montant: e.target.value })} />
+          <Field label="Montant (FCFA)" hint={`Minimum ${fcfa(SETTINGS.retrait_min)} · Disponible ${fcfa(w.solde_disponible)}`}>
+            <input className="input" type="number" min={SETTINGS.retrait_min} max={w.solde_disponible} required value={f.montant} onChange={(e) => setF({ ...f, montant: e.target.value })} />
           </Field>
           <button type="button" className="text-sm text-brand-700 underline" onClick={() => setF({ ...f, montant: String(w.solde_disponible) })}>Tout retirer</button>
           <Field label="Opérateur"><select className="input" value={f.operateur} onChange={(e) => setF({ ...f, operateur: e.target.value })}>{pays.operateurs.map((o) => <option key={o.code} value={o.code}>{o.label}</option>)}</select></Field>

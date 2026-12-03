@@ -4,6 +4,7 @@ import { Home, Search, MessageCircle, ClipboardList, User, Megaphone, Shield, Lo
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import Logo from './Logo'
+import { AnnonceBar } from './Annonce'
 import { Avatar } from './ui'
 
 export default function Layout() {
@@ -81,6 +82,7 @@ export default function Layout() {
         {profile.suspendu && (
           <div className="mb-4 rounded-2xl bg-red-50 p-3 text-sm font-semibold text-red-700 dark:bg-red-950 dark:text-red-200">Votre compte est suspendu. Contactez le support KOLABO.</div>
         )}
+        <AnnonceBar className="mb-4" />
         <Outlet />
       </main>
 

@@ -169,12 +169,12 @@ function OfferCard({ order, mine, isInf }: { order?: Order; mine: boolean; isInf
             <div className="flex justify-between"><span>Prix</span><span>{fcfa(order.prix_base)}</span></div>
             {isInf ? (
               <>
-                <div className="flex justify-between text-ink-muted"><span>Commission KOLABO (10 %)</span><span>−{fcfa(order.commission_influenceur)}</span></div>
+                <div className="flex justify-between text-ink-muted"><span>Commission KOLABO</span><span>−{fcfa(order.commission_influenceur)}</span></div>
                 <div className="flex justify-between border-t border-line pt-1 font-bold dark:border-slate-700"><span>Vous recevrez</span><span>{fcfa(order.montant_net_influenceur)}</span></div>
               </>
             ) : (
               <>
-                <div className="flex justify-between text-ink-muted"><span>Frais de service (5 %)</span><span>+{fcfa(order.frais_entreprise)}</span></div>
+                <div className="flex justify-between text-ink-muted"><span>Frais de service</span><span>+{fcfa(order.frais_entreprise)}</span></div>
                 <div className="flex justify-between border-t border-line pt-1 font-bold dark:border-slate-700"><span>Total à payer</span><span>{fcfa(order.montant_paye)}</span></div>
               </>
             )}

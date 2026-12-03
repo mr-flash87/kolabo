@@ -54,7 +54,7 @@ export function PlatformPill({ id }: { id: string }) {
   )
 }
 
-export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -64,7 +64,7 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center" onClick={onClose}>
-      <div className="max-h-[90vh] w-full overflow-y-auto rounded-t-4xl bg-white p-6 shadow-float dark:bg-slate-900 sm:max-w-lg sm:rounded-4xl" onClick={(e) => e.stopPropagation()}>
+      <div className={`max-h-[90vh] w-full overflow-y-auto rounded-t-4xl bg-white p-5 shadow-float dark:bg-slate-900 sm:p-6 ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'} sm:rounded-4xl` } onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold">{title}</h2>
           <button onClick={onClose} className="rounded-full p-1 hover:bg-panel dark:hover:bg-slate-800" aria-label="Fermer"><X className="h-5 w-5" /></button>

@@ -6,6 +6,7 @@ import { errMsg, supabase, uploadImage } from '../lib/supabase'
 import { dateHeure, fcfa } from '../lib/format'
 import { payOrder } from '../lib/pay'
 import type { Order } from '../lib/types'
+import { SETTINGS } from '../lib/settings'
 import { Empty, Field, Modal, PageLoader, Spinner, StatusBadge, toast } from '../components/ui'
 
 const ETAPES = [
@@ -65,7 +66,7 @@ export default function CommandeDetail() {
     toast.ok(ok); setModal(null); load()
   }
   const late = o.statut === 'payee' && o.date_limite_livraison && new Date(o.date_limite_livraison) < new Date()
-  const autoValidation = o.delivered_at ? new Date(new Date(o.delivered_at).getTime() + 72 * 3600 * 1000) : null
+  const autoValidation = o.delivered_at ? new Date(new Date(o.delivered_at).getTime() + SETTINGS.delai_validation_h * 3600 * 1000) : null
 
   return (
     <div className="space-y-4">
@@ -84,8 +85,8 @@ export default function CommandeDetail() {
         {o.description && <p className="whitespace-pre-line text-sm">{o.description}</p>}
         <div className="grid grid-cols-2 gap-2 rounded-xl bg-panel p-3 text-sm dark:bg-slate-800">
           <span>Prix de la prestation</span><span className="text-right">{fcfa(o.prix_base)}</span>
-          {!isInf && <><span>Frais de service (5 %)</span><span className="text-right">{fcfa(o.frais_entreprise)}</span><span className="font-bold">Total payé</span><span className="text-right font-bold">{fcfa(o.montant_paye)}</span></>}
-          {!isCompany && <><span>Commission (10 %)</span><span className="text-right">−{fcfa(o.commission_influenceur)}</span><span className="font-bold">Net influenceur</span><span className="text-right font-bold">{fcfa(o.montant_net_influenceur)}</span></>}
+          {!isInf && <><span>Frais de service</span><span className="text-right">{fcfa(o.frais_entreprise)}</span><span className="font-bold">Total payé</span><span className="text-right font-bold">{fcfa(o.montant_paye)}</span></>}
+          {!isCompany && <><span>Commission KOLABO</span><span className="text-right">−{fcfa(o.commission_influenceur)}</span><span className="font-bold">Net influenceur</span><span className="text-right font-bold">{fcfa(o.montant_net_influenceur)}</span></>}
         </div>
         {o.date_limite_livraison && <p className="text-sm">📅 Livraison attendue avant le <b>{dateHeure(o.date_limite_livraison)}</b></p>}
         {o.conversation_id && <Link to={`/messages/${o.conversation_id}`} className="btn-ghost w-full sm:w-auto"><MessageCircle className="h-4 w-4" /> Discussion</Link>}
@@ -180,7 +181,7 @@ function DeliverModal({ open, onClose, order, onDone }: { open: boolean; onClose
           </label>
         </div>
         <Field label="Commentaire (optionnel)"><textarea className="input" value={com} onChange={(e) => setCom(e.target.value)} /></Field>
-        <p className="text-xs text-ink-muted">L'entreprise aura 72 h pour valider. Sans réponse, les fonds seront libérés automatiquement.</p>
+        <p className="text-xs text-ink-muted">L'entreprise aura {SETTINGS.delai_validation_h} h pour valider. Sans réponse, les fonds seront libérés automatiquement.</p>
         <button className="btn-accent w-full" disabled={busy}>{busy && <Spinner />} Envoyer la livraison</button>
       </form>
     </Modal>

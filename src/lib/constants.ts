@@ -1,3 +1,4 @@
+import { SETTINGS } from './settings'
 export const PLATEFORMES = [
   { id: 'tiktok', label: 'TikTok', color: '#000000' },
   { id: 'instagram', label: 'Instagram', color: '#E1306C' },
@@ -47,11 +48,8 @@ export const ORDER_STATUTS: Record<string, { label: string; cls: string }> = {
   remboursee: { label: 'Remboursée', cls: 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },
 }
 
-export const FRAIS_ENTREPRISE = 0.05
-export const COMMISSION_INFLUENCEUR = 0.1
-
 export const calcOffre = (prix: number) => {
-  const frais = Math.round(prix * FRAIS_ENTREPRISE)
-  const commission = Math.round(prix * COMMISSION_INFLUENCEUR)
+  const frais = Math.round(prix * SETTINGS.frais_entreprise_pct / 100)
+  const commission = Math.round(prix * SETTINGS.commission_influenceur_pct / 100)
   return { frais, total: prix + frais, commission, net: prix - commission }
 }

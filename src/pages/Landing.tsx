@@ -5,6 +5,10 @@ import {
   Search, ShieldAlert, ShieldCheck, Sparkles, Star, Wallet, Zap,
 } from 'lucide-react'
 import Logo from '../components/Logo'
+import { AnnonceBar } from '../components/Annonce'
+import { SETTINGS, pct, useSettings } from '../lib/settings'
+import { calcOffre } from '../lib/constants'
+import { fcfa } from '../lib/format'
 
 /* ---------- Petits éléments réutilisables ---------- */
 function SectionTitle({ icon, children, sub }: { icon: ReactNode; children: ReactNode; sub?: string }) {
@@ -83,9 +87,9 @@ function MediaKitPreview() {
 }
 
 /* ---------- FAQ ---------- */
-const FAQ = [
-  ['Combien coûte KOLABO ?', "L'inscription est gratuite. Nous prélevons 10 % sur les gains de l'influenceur et 5 % de frais de service à l'entreprise, uniquement quand une collaboration est payée."],
-  ['Comment mon argent est-il protégé ?', "Le paiement de l'entreprise est bloqué par KOLABO. Il n'est libéré à l'influenceur qu'une fois la prestation livrée et validée, ou automatiquement 72 h après la livraison sans réclamation."],
+const faq = () => [
+  ['Combien coûte KOLABO ?', `L'inscription est gratuite. Nous prélevons ${pct(SETTINGS.commission_influenceur_pct)} sur les gains de l'influenceur et ${pct(SETTINGS.frais_entreprise_pct)} de frais de service à l'entreprise, uniquement quand une collaboration est payée.`],
+  ['Comment mon argent est-il protégé ?', `Le paiement de l'entreprise est bloqué par KOLABO. Il n'est libéré à l'influenceur qu'une fois la prestation livrée et validée, ou automatiquement ${SETTINGS.delai_validation_h} h après la livraison sans réclamation.`],
   ['Comment sont vérifiées les statistiques ?', "Les influenceurs envoient des captures de leurs statistiques des 30 derniers jours. Notre équipe les contrôle avant de les afficher et attribue le badge Vérifié."],
   ['Comment retirer mes gains ?', 'Depuis « Mes gains », vers Orange Money, MTN MoMo, Moov Money, Wave ou Free Money selon votre pays, à partir de 1 000 FCFA.'],
   ['Que se passe-t-il en cas de problème ?', "L'entreprise peut ouvrir un litige. L'équipe KOLABO examine la discussion, le brief et les preuves, puis décide de libérer, partager ou rembourser les fonds."],
@@ -95,7 +99,7 @@ function Faq() {
   const [open, setOpen] = useState<number | null>(0)
   return (
     <div className="mx-auto mt-10 max-w-2xl space-y-3">
-      {FAQ.map(([q, a], i) => (
+      {faq().map(([q, a], i) => (
         <div key={q} className="rounded-2xl border border-line bg-white shadow-soft dark:border-slate-800 dark:bg-slate-900">
           <button onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center justify-between gap-4 p-5 text-left font-bold">
             {q}<ChevronDown className={`h-5 w-5 shrink-0 text-ink-muted transition ${open === i ? 'rotate-180' : ''}`} />
@@ -109,6 +113,7 @@ function Faq() {
 
 /* ---------- Page ---------- */
 export default function Landing() {
+  const st = useSettings()
   return (
     <div className="min-h-screen bg-canvas p-2 md:p-3 dark:bg-[#0B0F1A]">
       {/* Barre de navigation flottante */}
@@ -125,6 +130,7 @@ export default function Landing() {
           <Link to="/inscription" className="btn-accent hidden !px-4 !py-2 sm:inline-flex">Créer mon compte</Link>
         </div>
       </header>
+      <AnnonceBar className="mx-auto mb-2 max-w-4xl" />
 
       {/* Héro */}
       <section className="panel dot-grid relative overflow-hidden px-4 pb-16 pt-14 md:pt-20">
@@ -265,10 +271,10 @@ export default function Landing() {
           Des frais <Blue>transparents</Blue>
         </SectionTitle>
         <div className="mx-auto mt-12 grid max-w-3xl gap-4 sm:grid-cols-2">
-          <div className="card p-8 text-center"><p className="text-6xl font-extrabold text-brand-700">10 %</p><p className="mt-2 font-bold">Commission influenceur</p><p className="muted mt-1">Prélevée sur chaque collaboration payée</p></div>
-          <div className="card p-8 text-center"><p className="text-6xl font-extrabold">5 %</p><p className="mt-2 font-bold">Frais de service entreprise</p><p className="muted mt-1">Ajoutés au prix de la prestation</p></div>
+          <div className="card p-8 text-center"><p className="text-6xl font-extrabold text-brand-700">{pct(st.commission_influenceur_pct)}</p><p className="mt-2 font-bold">Commission influenceur</p><p className="muted mt-1">Prélevée sur chaque collaboration payée</p></div>
+          <div className="card p-8 text-center"><p className="text-6xl font-extrabold">{pct(st.frais_entreprise_pct)}</p><p className="mt-2 font-bold">Frais de service entreprise</p><p className="muted mt-1">Ajoutés au prix de la prestation</p></div>
         </div>
-        <p className="mx-auto mt-6 max-w-md text-center text-sm font-medium text-ink-muted">Exemple : prestation à 50 000 F → l'entreprise paie 52 500 F, l'influenceur reçoit 45 000 F.</p>
+        <p className="mx-auto mt-6 max-w-md text-center text-sm font-medium text-ink-muted">Exemple : prestation à 50 000 F → l'entreprise paie {fcfa(calcOffre(50000).total)}, l'influenceur reçoit {fcfa(calcOffre(50000).net)}.</p>
       </section>
 
       {/* FAQ */}

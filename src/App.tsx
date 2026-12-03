@@ -4,6 +4,7 @@ import { useAuth } from './lib/auth'
 import { supabaseConfigured } from './lib/supabase'
 import Layout from './components/Layout'
 import { PageLoader, Toaster } from './components/ui'
+import { MaintenanceGate } from './components/Annonce'
 import type { Role } from './lib/types'
 import Landing from './pages/Landing'
 import Login from './pages/auth/Login'
@@ -53,6 +54,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <Toaster />
+      <MaintenanceGate>
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -77,6 +79,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
+      </MaintenanceGate>
     </BrowserRouter>
   )
 }

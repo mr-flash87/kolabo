@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase'
 import { PAYS } from '../../lib/constants'
 import { Field, Spinner, toast } from '../../components/ui'
 import { AuthShell } from './Login'
+import { useSettings } from '../../lib/settings'
 
 export default function Register() {
   const [params] = useSearchParams()
@@ -15,6 +16,7 @@ export default function Register() {
   const [busy, setBusy] = useState(false)
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value })
   const indicatif = PAYS.find((p) => p.id === f.pays)?.code
+  const st = useSettings()
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -34,6 +36,11 @@ export default function Register() {
     else nav('/accueil')
   }
 
+  if (!st.inscriptions_ouvertes) return (
+    <AuthShell title="Inscriptions fermées" subtitle="Les nouvelles inscriptions sont temporairement suspendues.">
+      <p className="muted">Revenez bientôt. Vous avez déjà un compte ? <Link to="/connexion" className="font-bold text-brand-700">Se connecter</Link></p>
+    </AuthShell>
+  )
   return (
     <AuthShell title="Créer un compte" subtitle="Gratuit, en moins d'une minute">
       <div className="mb-5 grid grid-cols-2 gap-2">
