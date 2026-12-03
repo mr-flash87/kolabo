@@ -8,7 +8,7 @@
 ## Étape 1 – Supabase (✅ déjà fait)
 Le projet **kolabo** (ref `qykundjfqlnoihfuzvng`) est créé : base, sécurité, tâche automatique 72 h et fonctions de paiement sont installées et testées.
 Il te reste seulement, dans le tableau de bord Supabase :
-1. **Authentication → URL Configuration** : Site URL = `https://ton-domaine.com`, et ajoute `https://ton-domaine.com/**` dans Redirect URLs.
+1. **Authentication → URL Configuration** : Site URL = `https://kolabo.pixelpub.online`, et ajoute `https://kolabo.pixelpub.online/**` dans Redirect URLs.
 2. **Authentication → Emails** : l'envoi d'e-mails par défaut est limité (quelques e-mails/heure). Pour tester, tu peux désactiver « Confirm email » (Sign In / Providers → Email). Avant le lancement, configure un SMTP (Hostinger Mail, Brevo, Resend…) dans **Authentication → SMTP Settings**, et traduis les e-mails en français.
 
 ## Étape 2 – AfriPay (Afrishopp)
@@ -36,26 +36,13 @@ Il te reste seulement, dans le tableau de bord Supabase :
 2. Supabase → **SQL Editor** → exécute `supabase/migrations/003_creer_admin.sql` (remplace `TON_EMAIL_ICI` par ton e-mail).
 3. Reconnecte-toi : tu arrives sur `/admin`.
 
-## Déploiement automatique (GitHub → Hostinger)
-Dès que tu modifies le code sur GitHub (branche `main`), GitHub compile le site et l'envoie tout seul dans `public_html`. Fichier : `.github/workflows/deploy-hostinger.yml`.
-
-**À faire une seule fois :**
-1. hPanel → **Fichiers → Comptes FTP** : note l'hôte FTP (ex. `ftp.ton-domaine.com` ou une IP), le nom d'utilisateur et le mot de passe (change-le si tu ne le connais pas).
-2. GitHub → ton dépôt `kolabo` → **Settings → Secrets and variables → Actions → New repository secret**, crée ces secrets :
-   | Nom | Valeur |
-   |---|---|
-   | `FTP_SERVER` | l'hôte FTP Hostinger |
-   | `FTP_USERNAME` | l'utilisateur FTP |
-   | `FTP_PASSWORD` | le mot de passe FTP |
-   | `VITE_SUPABASE_URL` | `https://qykundjfqlnoihfuzvng.supabase.co` |
-   | `VITE_SUPABASE_ANON_KEY` | la clé « anon public » (Supabase → Project Settings → API) |
-   | `FTP_SERVER_DIR` *(optionnel)* | dossier du site, par défaut `/public_html/` |
-3. GitHub → onglet **Actions** → « Déploiement Hostinger » → **Run workflow** pour le premier envoi.
-
-**Bon à savoir :**
-- Si ton compte FTP arrive directement dans `public_html` (c'est le cas quand le « Répertoire » du compte FTP est `public_html`), mets `FTP_SERVER_DIR` = `/`.
-- Une coche verte dans l'onglet Actions = site à jour. Une croix rouge = clique dessus, l'erreur est écrite en français (souvent un secret manquant ou un mauvais mot de passe FTP).
-- Le premier envoi envoie tout ; les suivants n'envoient que les fichiers modifiés.
+## Déploiement automatique (✅ en place)
+Site : **https://kolabo.pixelpub.online** (Hostinger, compte u426568232).
+1. Tu modifies le code sur la branche `main`.
+2. GitHub Actions (`.github/workflows/deploy-hostinger.yml`) compile le site et publie le résultat sur la branche `deploy`.
+3. Hostinger est branché sur `deploy` et met le site à jour tout seul.
+Aucun mot de passe FTP n'est nécessaire. Les valeurs publiques Supabase sont dans `.env.production`.
+Suivi : onglet **Actions** du dépôt (coche verte = site à jour).
 
 ## Mise à jour du site manuelle
 Modifie le code → `npm install` (1re fois) puis `npm run build` (le fichier `.env` doit contenir VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY, voir `.env.example`) → renvoie le contenu de `dist/` dans `public_html`.
