@@ -367,7 +367,7 @@ function Apparence() {
         </div>
       </section>
 
-      <div className="sticky bottom-24 z-10 flex flex-wrap justify-end gap-2 md:bottom-4">
+      <div className="sticky bottom-safe-bar z-10 flex flex-wrap justify-end gap-2 md:bottom-4">
         {apercu ? <Link to={apercu} target="_blank" className="btn-ghost bg-white shadow"><ExternalLink className="h-4 w-4" /> Aperçu</Link> : <p className="muted self-center">Choisissez un nom d'utilisateur dans « Informations » pour avoir un lien.</p>}
         <button className="btn-primary px-8 py-3" disabled={busy || !change} onClick={save}>{busy ? <Spinner /> : 'Enregistrer'}</button>
       </div>

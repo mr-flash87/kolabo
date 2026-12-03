@@ -20,6 +20,24 @@ export default function Chat() {
   const [sending, setSending] = useState(false)
   const [offerOpen, setOfferOpen] = useState(false)
   const bottom = useRef<HTMLDivElement>(null)
+  const boxRef = useRef<HTMLDivElement>(null)
+
+  // Mobile : la conversation suit la zone visible (clavier iPhone/Android ouvert)
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const fit = () => {
+      const el = boxRef.current
+      if (!el) return
+      if (window.innerWidth >= 768) { el.style.height = ''; el.style.transform = ''; return }
+      el.style.height = `${vv.height}px`
+      el.style.transform = `translateY(${vv.offsetTop}px)`
+      bottom.current?.scrollIntoView({ block: 'end' })
+    }
+    fit()
+    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit)
+    return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit) }
+  }, [conv])
   const me = profile!.id
   const isInf = profile?.role === 'influenceur'
 
@@ -90,8 +108,8 @@ export default function Chat() {
 
   if (!conv || !other) return <PageLoader />
   return (
-    <div className="-mx-4 -my-5 flex h-[calc(100dvh-10.5rem)] flex-col md:mx-0 md:my-0 md:h-[calc(100dvh-5.5rem)]">
-      <div className="flex items-center gap-3 border-b border-line bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 md:rounded-t-3xl md:border">
+    <div ref={boxRef} className="fixed inset-x-0 top-0 z-50 flex h-[100dvh] flex-col bg-panel dark:bg-slate-950 md:static md:z-auto md:h-[calc(100dvh-5.5rem)] md:bg-transparent">
+      <div className="flex items-center gap-3 border-b border-line bg-white px-3 pb-2.5 pt-[calc(env(safe-area-inset-top)+10px)] md:px-4 md:py-3 dark:border-slate-800 dark:bg-slate-900 md:rounded-t-3xl md:border">
         <Link to="/messages" className="rounded-full p-1 hover:bg-panel dark:hover:bg-slate-800"><ArrowLeft className="h-5 w-5" /></Link>
         <Avatar url={other.avatar} name={other.nom} size={40} />
         <div className="min-w-0 flex-1">
@@ -101,7 +119,7 @@ export default function Chat() {
         {isInf && <button onClick={() => setOfferOpen(true)} className="btn-accent py-2"><Briefcase className="h-4 w-4" /> <span className="hidden sm:inline">Créer une offre</span><span className="sm:hidden">Offre</span></button>}
       </div>
 
-      <div className="flex-1 space-y-2 overflow-y-auto bg-panel px-3 py-4 dark:bg-slate-950 md:border-x md:border-line md:dark:border-slate-800">
+      <div className="flex-1 space-y-2 overflow-y-auto overscroll-contain bg-panel px-3 py-4 dark:bg-slate-950 md:border-x md:border-line md:dark:border-slate-800">
         <div className="mx-auto mb-3 flex max-w-md items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-200">
           <ShieldAlert className="h-4 w-4 shrink-0" />
           Pour votre sécurité, les paiements et l'échange de coordonnées se font uniquement sur KOLABO. Les numéros et liens sont masqués automatiquement.
@@ -122,7 +140,7 @@ export default function Chat() {
         <div ref={bottom} />
       </div>
 
-      <form onSubmit={send} className="flex items-end gap-2 border-t border-line bg-white p-3 dark:border-slate-800 dark:bg-slate-900 md:rounded-b-3xl md:border">
+      <form onSubmit={send} className="flex items-end gap-2 border-t border-line bg-white px-2 pt-2 pb-[max(env(safe-area-inset-bottom),8px)] md:p-3 dark:border-slate-800 dark:bg-slate-900 md:rounded-b-3xl md:border">
         <label className="cursor-pointer rounded-full p-2.5 text-ink-muted hover:bg-panel dark:hover:bg-slate-800">
           <ImagePlus className="h-5 w-5" />
           <input type="file" accept="image/*" className="hidden" onChange={(e) => sendImage(e.target.files?.[0])} />

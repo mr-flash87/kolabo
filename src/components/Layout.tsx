@@ -89,13 +89,15 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      {/* Barre du bas flottante (mobile) */}
-      <nav className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+10px)] z-40 flex rounded-full border border-line bg-white/95 p-1.5 shadow-float backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 md:hidden">
+      {/* Barre du bas collée en bas de l'écran (mobile) */}
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-white/95 px-1 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 md:hidden">
         {items.map((i) => (
-          <NavLink key={i.to} to={i.to} className={({ isActive }) => `relative flex flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[10px] font-bold transition ${isActive ? 'bg-brand-700 text-white shadow-glow' : 'text-ink-muted'}`}>
-            <i.icon className="h-5 w-5" />
+          <NavLink key={i.to} to={i.to} className={({ isActive }) => `relative flex flex-1 flex-col items-center gap-0.5 py-1 text-[10px] font-bold transition ${isActive ? 'text-brand-700' : 'text-ink-muted'}`}>
+            {({ isActive }) => <>
+            <span className={`flex h-8 w-14 items-center justify-center rounded-full transition ${isActive ? 'bg-brand-50 dark:bg-brand-900/40' : ''}`}><i.icon className="h-5 w-5" /></span>
             {i.label}
-            {'badge' in i && (i as { badge?: number }).badge ? <span className="absolute right-[18%] top-0.5 h-4 min-w-4 rounded-full bg-accent-500 px-1 text-[10px] leading-4 text-white ring-2 ring-white">{(i as { badge?: number }).badge}</span> : null}
+            {'badge' in i && (i as { badge?: number }).badge ? <span className="absolute right-[22%] top-0 h-4 min-w-4 rounded-full bg-accent-500 px-1 text-[10px] leading-4 text-white ring-2 ring-white">{(i as { badge?: number }).badge}</span> : null}
+            </>}
           </NavLink>
         ))}
       </nav>

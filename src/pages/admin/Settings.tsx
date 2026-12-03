@@ -57,7 +57,7 @@ export function Reglages() {
         <Toggle label="Mode maintenance" text="Tout le monde voit une page de maintenance, sauf vous (admin). Le texte de l'annonce y est affiché." on={s.maintenance} set={(v) => set('maintenance', v)} danger />
       </section>
 
-      <div className="sticky bottom-24 z-10 flex justify-end md:bottom-4">
+      <div className="sticky bottom-safe-bar z-10 flex justify-end md:bottom-4">
         <button className="btn-primary px-8 py-3" disabled={busy} onClick={save}><Save className="h-4 w-4" /> Enregistrer les réglages</button>
       </div>
     </div>
