@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Briefcase, ImagePlus, Send, ShieldAlert } from 'lucide-react'
+import { SETTINGS } from '../lib/settings'
 import { useAuth } from '../lib/auth'
 import { errMsg, supabase, uploadImage } from '../lib/supabase'
 import { calcOffre } from '../lib/constants'
@@ -243,7 +244,7 @@ function OfferModal({ open, onClose, conversationId }: { open: boolean; onClose:
         <Field label="Titre"><input className="input" required value={f.titre} onChange={(e) => setF({ ...f, titre: e.target.value })} placeholder="Ex : 1 vidéo TikTok + 2 stories" /></Field>
         <Field label="Détails de la prestation"><textarea className="input min-h-24" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} placeholder="Contenu, date de publication, mentions, hashtags, nombre de révisions…" /></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Prix (FCFA)"><input className="input" type="number" min={1000} step={500} required value={f.prix} onChange={(e) => setF({ ...f, prix: e.target.value })} /></Field>
+          <Field label="Prix (FCFA)"><input className="input" type="number" min={SETTINGS.prix_min} step="any" required value={f.prix} onChange={(e) => setF({ ...f, prix: e.target.value })} /></Field>
           <Field label="Délai (jours)"><input className="input" type="number" min={1} max={90} required value={f.delai} onChange={(e) => setF({ ...f, delai: e.target.value })} /></Field>
         </div>
         {Number(f.prix) > 0 && (

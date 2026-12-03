@@ -11,11 +11,12 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.html [L]
 
-# Ne jamais mettre en cache le service worker et index.html
-<FilesMatch "^(sw\.js|index\.html|manifest\.webmanifest)$">
-  Header set Cache-Control "no-cache, no-store, must-revalidate"
-</FilesMatch>
 # Cache long pour les fichiers versionnés
 <FilesMatch "\.(js|css|woff2|png|svg|jpg|webp)$">
   Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+# Jamais de cache pour le service worker, index.html et le manifest
+# (placé APRÈS : c'est la dernière règle qui gagne)
+<FilesMatch "^(sw\.js|registerSW\.js|push-sw\.js|workbox-.*\.js|index\.html|manifest\.webmanifest)$">
+  Header set Cache-Control "no-cache, no-store, must-revalidate"
 </FilesMatch>

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Calendar, Check, X } from 'lucide-react'
+import { SETTINGS } from '../lib/settings'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import { compact, dateFr, fcfa } from '../lib/format'
@@ -85,7 +86,7 @@ export default function CampagneDetail() {
           <form onSubmit={apply} className="card space-y-3">
             <p className="font-semibold">Postuler</p>
             <Field label="Message à la marque"><textarea className="input min-h-24" required value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} placeholder="Pourquoi vous êtes le bon profil, votre idée de contenu…" /></Field>
-            <Field label="Votre prix (FCFA)"><input className="input" type="number" min={1000} value={f.prix} onChange={(e) => setF({ ...f, prix: e.target.value })} /></Field>
+            <Field label="Votre prix (FCFA)"><input className="input" type="number" min={SETTINGS.prix_min} step="any" value={f.prix} onChange={(e) => setF({ ...f, prix: e.target.value })} /></Field>
             <button className="btn-primary w-full" disabled={busy}>{busy && <Spinner />} Envoyer ma candidature</button>
           </form>
         ) : <div className="card muted text-center">Cette campagne est fermée.</div>

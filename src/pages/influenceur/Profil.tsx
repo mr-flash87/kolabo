@@ -286,7 +286,7 @@ function Tarifs() {
             </div>
             <Field label="Description"><textarea className="input min-h-20" value={edit.description ?? ''} onChange={(e) => setEdit({ ...edit, description: e.target.value })} placeholder="Ce qui est inclus : durée, nombre de publications, mention, lien en bio…" /></Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Prix (FCFA)"><input className="input" type="number" min={1000} step={500} required value={edit.prix ?? ''} onChange={(e) => setEdit({ ...edit, prix: Number(e.target.value) })} /></Field>
+              <Field label="Prix (FCFA)"><input className="input" type="number" min={SETTINGS.prix_min} step="any" required value={edit.prix ?? ''} onChange={(e) => setEdit({ ...edit, prix: Number(e.target.value) })} /></Field>
               <Field label="Délai (jours)"><input className="input" type="number" min={1} max={90} required value={edit.delai_jours ?? 3} onChange={(e) => setEdit({ ...edit, delai_jours: Number(e.target.value) })} /></Field>
             </div>
             {Number(edit.prix) > 0 && <p className="rounded-xl bg-brand-50 p-3 text-sm dark:bg-brand-900/30">Vous recevrez <b>{fcfa(net)}</b> (commission KOLABO {pct(SETTINGS.commission_influenceur_pct)}).</p>}

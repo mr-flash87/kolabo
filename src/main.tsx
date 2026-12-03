@@ -6,6 +6,8 @@ import './index.css'
 import { loadSettings } from './lib/settings'
 
 loadSettings()
+// Réglages admin à jour dès qu'on revient sur l'app
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadSettings(true) })
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

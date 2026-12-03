@@ -103,7 +103,7 @@ function NewCampaign({ open, onClose, onDone }: { open: boolean; onClose: () => 
         <div><span className="label">Niches</span>{chips('niches', NICHES.map((n) => ({ id: n, label: n })))}</div>
         <div><span className="label">Pays</span>{chips('pays', PAYS.map((p) => ({ id: p.id, label: p.id })))}</div>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Budget / influenceur"><input className="input" type="number" min={1000} value={f.budget} onChange={(e) => setF({ ...f, budget: e.target.value })} /></Field>
+          <Field label="Budget / influenceur"><input className="input" type="number" min={0} value={f.budget} onChange={(e) => setF({ ...f, budget: e.target.value })} /></Field>
           <Field label="Nb d'influenceurs"><input className="input" type="number" min={1} value={f.nb} onChange={(e) => setF({ ...f, nb: e.target.value })} /></Field>
         </div>
         <Field label="Date limite de candidature"><input className="input" type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
