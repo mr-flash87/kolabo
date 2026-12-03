@@ -3,6 +3,8 @@
 @tailwind utilities;
 
 :root { color-scheme: light; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { overflow-x: clip; overscroll-behavior-y: none; }
 html, body, #root { min-height: 100%; }
 body { @apply bg-canvas font-sans text-ink antialiased dark:bg-[#0B0F1A] dark:text-slate-100; -webkit-tap-highlight-color: transparent; }
 h1, h2, h3 { letter-spacing: -0.02em; }
@@ -15,7 +17,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   .btn-accent { @apply btn bg-ink text-white hover:bg-black dark:bg-white dark:text-ink; }
   .btn-ghost { @apply btn border border-line bg-white text-ink hover:bg-panel dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800; }
   .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
-  .input { @apply w-full rounded-2xl border border-line bg-panel px-4 py-3 text-sm font-medium text-ink outline-none transition placeholder:text-ink-muted focus:border-brand-700 focus:bg-white focus:ring-4 focus:ring-brand-700/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100; }
+  .input { @apply w-full rounded-2xl border border-line bg-panel px-4 py-3 text-base font-medium text-ink outline-none md:text-sm transition placeholder:text-ink-muted focus:border-brand-700 focus:bg-white focus:ring-4 focus:ring-brand-700/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100; }
   .label { @apply mb-1.5 block text-sm font-bold text-ink dark:text-slate-200; }
   .chip { @apply inline-flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700 dark:bg-brand-900/40 dark:text-brand-200; }
   .h1 { @apply text-3xl font-extrabold tracking-tight; }
@@ -25,6 +27,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom) + 6.5rem); }
 .dot-grid { background-image: radial-gradient(rgba(35, 91, 247, .18) 1px, transparent 1px); background-size: 22px 22px; }
 @keyframes floaty { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
-.floaty { animation: floaty 5s ease-in-out infinite; }
+@media (min-width: 768px) { .floaty { animation: floaty 5s ease-in-out infinite; } }
 @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(35, 91, 247, .45) } 100% { box-shadow: 0 0 0 26px rgba(35, 91, 247, 0) } }
-.pulse-ring { animation: pulse-ring 2.4s ease-out infinite; }
+.pulse-ring { animation: pulse-ring 2.4s ease-out 3; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
