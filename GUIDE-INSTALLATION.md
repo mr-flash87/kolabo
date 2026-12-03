@@ -36,7 +36,28 @@ Il te reste seulement, dans le tableau de bord Supabase :
 2. Supabase → **SQL Editor** → exécute `supabase/migrations/003_creer_admin.sql` (remplace `TON_EMAIL_ICI` par ton e-mail).
 3. Reconnecte-toi : tu arrives sur `/admin`.
 
-## Mise à jour du site
+## Déploiement automatique (GitHub → Hostinger)
+Dès que tu modifies le code sur GitHub (branche `main`), GitHub compile le site et l'envoie tout seul dans `public_html`. Fichier : `.github/workflows/deploy-hostinger.yml`.
+
+**À faire une seule fois :**
+1. hPanel → **Fichiers → Comptes FTP** : note l'hôte FTP (ex. `ftp.ton-domaine.com` ou une IP), le nom d'utilisateur et le mot de passe (change-le si tu ne le connais pas).
+2. GitHub → ton dépôt `kolabo` → **Settings → Secrets and variables → Actions → New repository secret**, crée ces secrets :
+   | Nom | Valeur |
+   |---|---|
+   | `FTP_SERVER` | l'hôte FTP Hostinger |
+   | `FTP_USERNAME` | l'utilisateur FTP |
+   | `FTP_PASSWORD` | le mot de passe FTP |
+   | `VITE_SUPABASE_URL` | `https://qykundjfqlnoihfuzvng.supabase.co` |
+   | `VITE_SUPABASE_ANON_KEY` | la clé « anon public » (Supabase → Project Settings → API) |
+   | `FTP_SERVER_DIR` *(optionnel)* | dossier du site, par défaut `/public_html/` |
+3. GitHub → onglet **Actions** → « Déploiement Hostinger » → **Run workflow** pour le premier envoi.
+
+**Bon à savoir :**
+- Si ton compte FTP arrive directement dans `public_html` (c'est le cas quand le « Répertoire » du compte FTP est `public_html`), mets `FTP_SERVER_DIR` = `/`.
+- Une coche verte dans l'onglet Actions = site à jour. Une croix rouge = clique dessus, l'erreur est écrite en français (souvent un secret manquant ou un mauvais mot de passe FTP).
+- Le premier envoi envoie tout ; les suivants n'envoient que les fichiers modifiés.
+
+## Mise à jour du site manuelle
 Modifie le code → `npm install` (1re fois) puis `npm run build` (le fichier `.env` doit contenir VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY, voir `.env.example`) → renvoie le contenu de `dist/` dans `public_html`.
 
 ## Fonctionnalités
