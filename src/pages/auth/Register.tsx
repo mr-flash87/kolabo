@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Building2, Sparkles } from 'lucide-react'
-import { supabase } from '../../lib/supabase'
+import { errMsg, supabase } from '../../lib/supabase'
 import { PAYS } from '../../lib/constants'
 import { Field, Spinner, toast } from '../../components/ui'
 import { AuthShell } from './Login'
@@ -31,7 +31,7 @@ export default function Register() {
       },
     })
     setBusy(false)
-    if (error) return toast.err(error.message.includes('registered') ? 'Cet e-mail est déjà utilisé' : error.message)
+    if (error) return toast.err(errMsg(error))
     if (!data.session) { toast.ok('Compte créé ! Confirmez votre e-mail pour vous connecter.'); nav('/connexion') }
     else nav('/accueil')
   }

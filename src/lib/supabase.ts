@@ -20,5 +20,15 @@ export function errMsg(e: unknown): string {
   if (!e) return 'Erreur inconnue'
   if (typeof e === 'string') return e
   const m = (e as { message?: string }).message
-  return m || 'Une erreur est survenue'
+  if (!m) return 'Une erreur est survenue'
+  const l = m.toLowerCase()
+  if (l.includes('rate limit') || l.includes('too many') || l.includes('for security purposes')) return 'Trop de tentatives en peu de temps. Patientez quelques minutes puis réessayez.'
+  if (l.includes('already registered') || l.includes('already been registered')) return 'Cet e-mail est déjà utilisé'
+  if (l.includes('invalid login credentials')) return 'E-mail ou mot de passe incorrect'
+  if (l.includes('email not confirmed')) return 'Confirmez d\'abord votre e-mail (vérifiez vos spams), puis reconnectez-vous.'
+  if (l.includes('invalid') && l.includes('email')) return 'Adresse e-mail invalide'
+  if (l.includes('password should be') || l.includes('weak password')) return 'Mot de passe trop faible (8 caractères minimum)'
+  if (l.includes('error sending') && l.includes('email')) return 'Impossible d\'envoyer l\'e-mail pour le moment. Réessayez plus tard.'
+  if (l.includes('failed to fetch') || l.includes('network')) return 'Connexion internet instable. Réessayez.'
+  return m
 }

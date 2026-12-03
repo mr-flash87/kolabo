@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { supabase } from '../../lib/supabase'
+import { errMsg, supabase } from '../../lib/supabase'
 import Logo from '../../components/Logo'
 import { Field, Spinner, toast } from '../../components/ui'
 
@@ -17,11 +17,11 @@ export default function Login() {
     if (mode === 'reset') {
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/connexion` })
       setBusy(false)
-      return error ? toast.err(error.message) : toast.ok('E-mail de réinitialisation envoyé')
+      return error ? toast.err(errMsg(error)) : toast.ok('E-mail de réinitialisation envoyé')
     }
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     setBusy(false)
-    if (error) return toast.err(error.message === 'Invalid login credentials' ? 'E-mail ou mot de passe incorrect' : error.message)
+    if (error) return toast.err(errMsg(error))
     nav('/')
   }
 
