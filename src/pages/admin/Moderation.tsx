@@ -15,7 +15,7 @@ export function Verifications() {
   const [statut, setStatut] = useState<'en_attente' | 'validee' | 'refusee'>('en_attente')
   const [rows, setRows] = useState<Sh[] | null>(null)
   const [user, setUser] = useState<string | null>(null)
-  const load = () => supabase.from('stats_screenshots').select('*, influencer_profiles(username, verifie, user_id, profiles(nom_complet))')
+  const load = () => supabase.from('stats_screenshots').select('*, influencer_profiles(username, verifie, user_id, profiles!influencer_profiles_user_id_fkey(nom_complet))')
     .eq('statut', statut).order('created_at', { ascending: statut === 'en_attente' }).limit(100).then(({ data }) => setRows(data as any))
   useEffect(() => { load() }, [statut])
   const decide = async (id: string, s: 'validee' | 'refusee') => {

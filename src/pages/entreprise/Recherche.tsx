@@ -4,7 +4,7 @@ import { Search, SlidersHorizontal, Users } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { NICHES, PAYS, PLATEFORMES } from '../../lib/constants'
 import { compact, fcfa } from '../../lib/format'
-import { Avatar, Empty, PageLoader, PlatformPill, Spinner, Stars, Verified } from '../../components/ui'
+import { Avatar, Empty, PageLoader, PlatformPill, Spinner, Stars, Verified, toast } from '../../components/ui'
 
 type Row = {
   user_id: string; username: string; niches: string[]; verifie: boolean; note_moyenne: number; nb_avis: number; total_abonnes: number; prix_min: number | null; bio: string
@@ -38,7 +38,7 @@ export function InfluencerCard({ r }: { r: Row }) {
   )
 }
 
-export const INF_SELECT = 'user_id, username, niches, verifie, note_moyenne, nb_avis, total_abonnes, prix_min, bio, profiles!inner(nom_complet, avatar_url, pays, ville, suspendu), social_accounts(plateforme, abonnes, taux_engagement)'
+export const INF_SELECT = 'user_id, username, niches, verifie, note_moyenne, nb_avis, total_abonnes, prix_min, bio, profiles!influencer_profiles_user_id_fkey!inner(nom_complet, avatar_url, pays, ville, suspendu), social_accounts(plateforme, abonnes, taux_engagement)'
 
 export default function Recherche() {
   const [f, setF] = useState({ q: '', plateforme: '', niche: '', pays: '', ville: '', tranche: '', budget: '', engagement: '', verifie: false, note: '', tri: 'abonnes' })
@@ -70,7 +70,8 @@ export default function Recherche() {
     if (f.note) q = q.gte('note_moyenne', Number(f.note))
     const order = { abonnes: ['total_abonnes', false], note: ['note_moyenne', false], prix: ['prix_min', true], recent: ['updated_at', false] }[f.tri] as [string, boolean]
     q = q.order(order[0], { ascending: order[1], nullsFirst: false }).range(p * PAGE, p * PAGE + PAGE - 1)
-    const { data } = await q
+    const { data, error } = await q
+    if (error) { setBusy(false); setRows(rows ?? []); return toast.err('Impossible de charger les influenceurs. Réessayez.') }
     const list = (data as unknown as Row[]) ?? []
     setRows(p === 0 ? list : [...(rows ?? []), ...list])
     setMore(list.length === PAGE); setPage(p); setBusy(false)

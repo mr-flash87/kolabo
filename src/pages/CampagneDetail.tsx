@@ -29,7 +29,7 @@ export default function CampagneDetail() {
     const { data: cp } = await supabase.from('company_profiles').select('nom_entreprise').eq('user_id', data.company_id).maybeSingle()
     setCompany(cp)
     if (data.company_id === profile?.id) {
-      const { data: a } = await supabase.from('applications').select('*, influencer_profiles(username, verifie, total_abonnes, profiles(nom_complet, avatar_url))').eq('campaign_id', id).order('created_at', { ascending: false })
+      const { data: a } = await supabase.from('applications').select('*, influencer_profiles(username, verifie, total_abonnes, profiles!influencer_profiles_user_id_fkey(nom_complet, avatar_url))').eq('campaign_id', id).order('created_at', { ascending: false })
       setApps((a as App[]) ?? [])
     } else if (profile?.role === 'influenceur') {
       const { data: m } = await supabase.from('applications').select('statut').eq('campaign_id', id).eq('influencer_id', profile.id).maybeSingle()
