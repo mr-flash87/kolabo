@@ -1,0 +1,25 @@
+-- KOLABO – Durcissement : fonctions internes non appelables via l'API, actions réservées aux connectés
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.protect_profile_fields() from public, anon, authenticated;
+revoke execute on function public.protect_influencer_fields() from public, anon, authenticated;
+revoke execute on function public.protect_company_fields() from public, anon, authenticated;
+revoke execute on function public.protect_screenshot() from public, anon, authenticated;
+revoke execute on function public.trg_refresh_aggregates() from public, anon, authenticated;
+revoke execute on function public.trg_messages_before_insert() from public, anon, authenticated;
+revoke execute on function public.trg_messages_after_insert() from public, anon, authenticated;
+revoke execute on function public.refresh_influencer_aggregates(uuid) from public, anon, authenticated;
+revoke execute on function public.admin_resolve_dispute(uuid, int, text) from public, anon;
+revoke execute on function public.admin_stats() from public, anon;
+revoke execute on function public.cancel_order(uuid) from public, anon;
+revoke execute on function public.create_offer(uuid, text, text, int, int, uuid) from public, anon;
+revoke execute on function public.leave_review(uuid, int, text) from public, anon;
+revoke execute on function public.mark_delivered(uuid, text, text[], text) from public, anon;
+revoke execute on function public.open_dispute(uuid, text) from public, anon;
+revoke execute on function public.request_withdrawal(int, text, text, text) from public, anon;
+revoke execute on function public.respond_application(uuid, boolean) from public, anon;
+revoke execute on function public.respond_offer(uuid, boolean) from public, anon;
+revoke execute on function public.set_withdrawal_status(uuid, public.withdrawal_statut, text, text) from public, anon;
+revoke execute on function public.start_conversation(uuid) from public, anon;
+revoke execute on function public.validate_order(uuid) from public, anon;
+grant execute on function public.set_withdrawal_status(uuid, public.withdrawal_statut, text, text) to service_role;
+alter function public.mask_contacts(text) set search_path = public;
