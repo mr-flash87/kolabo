@@ -7,7 +7,9 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icon-192.png', 'icon-512.png', '.htaccess', 'push-sw.js'],
+      // .htaccess ne doit jamais être mis en cache : le serveur refuse de le servir (403),
+      // ce qui faisait échouer l'installation du service worker (et donc les notifications)
+      includeAssets: ['favicon.svg', 'icon-192.png', 'icon-512.png'],
       manifest: {
         name: 'KOLABO – Influenceurs & Marques',
         short_name: 'KOLABO',
@@ -25,6 +27,7 @@ export default defineConfig({
       },
       workbox: {
         importScripts: ['/push-sw.js'],
+        globIgnores: ['**/.htaccess', 'push-sw.js'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/\.well-known/],
         runtimeCaching: []
