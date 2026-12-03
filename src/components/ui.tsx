@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { BadgeCheck, Loader2, Star, X } from 'lucide-react'
 import { ORDER_STATUTS, plateformeColor, plateformeLabel } from '../lib/constants'
 
@@ -62,7 +63,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
   if (!open) return null
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center" onClick={onClose}>
       <div className={`max-h-[90vh] w-full overflow-y-auto rounded-t-4xl bg-white p-5 shadow-float dark:bg-slate-900 sm:p-6 ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'} sm:rounded-4xl` } onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
@@ -71,7 +72,8 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

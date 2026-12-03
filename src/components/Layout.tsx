@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import Logo from './Logo'
 import { AnnonceBar } from './Annonce'
+import { NotifBell, PushBanner } from './Notifications'
 import { Avatar } from './ui'
 
 export default function Layout() {
@@ -48,7 +49,7 @@ export default function Layout() {
     <div className="min-h-screen md:flex md:gap-3 md:p-3">
       {/* Menu latéral flottant (ordinateur) */}
       <aside className="sticky top-3 hidden h-[calc(100vh-1.5rem)] w-64 shrink-0 flex-col rounded-4xl border border-line bg-white p-4 shadow-soft dark:border-slate-800 dark:bg-slate-900 md:flex">
-        <div className="mb-8 px-2 pt-1"><Logo /></div>
+        <div className="mb-8 flex items-center justify-between pl-2 pt-1"><Logo /><NotifBell /></div>
         <nav className="flex flex-1 flex-col gap-1">
           {[...items, ...extra].map((i) => (
             <NavLink key={i.to + i.label} to={i.to} className={linkCls}>
@@ -71,6 +72,7 @@ export default function Layout() {
       <header className="sticky top-2 z-30 mx-2 mt-2 flex items-center justify-between rounded-full border border-line bg-white/90 py-2 pl-4 pr-2 shadow-float backdrop-blur dark:border-slate-800 dark:bg-slate-900/90 md:hidden">
         <Logo size={26} />
         <div className="flex items-center gap-1">
+          <NotifBell />
           {extra.map((i) => (
             <NavLink key={i.to} to={i.to} className={({ isActive }) => `rounded-full p-2.5 ${isActive ? 'bg-brand-50 text-brand-700' : 'text-ink-soft dark:text-slate-300'}`} title={i.label}><i.icon className="h-5 w-5" /></NavLink>
           ))}
@@ -83,6 +85,7 @@ export default function Layout() {
           <div className="mb-4 rounded-2xl bg-red-50 p-3 text-sm font-semibold text-red-700 dark:bg-red-950 dark:text-red-200">Votre compte est suspendu. Contactez le support KOLABO.</div>
         )}
         <AnnonceBar className="mb-4" />
+          <PushBanner />
         <Outlet />
       </main>
 

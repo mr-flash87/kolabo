@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icon-192.png', 'icon-512.png', '.htaccess'],
+      includeAssets: ['favicon.svg', 'icon-192.png', 'icon-512.png', '.htaccess', 'push-sw.js'],
       manifest: {
         name: 'KOLABO – Influenceurs & Marques',
         short_name: 'KOLABO',
@@ -24,6 +24,7 @@ export default defineConfig({
         ]
       },
       workbox: {
+        importScripts: ['/push-sw.js'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/\.well-known/],
         runtimeCaching: []

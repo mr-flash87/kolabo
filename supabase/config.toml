@@ -1,2 +1,5 @@
 [functions.afrishopp-webhook]
 verify_jwt = false
+
+[functions.push]
+verify_jwt = false
