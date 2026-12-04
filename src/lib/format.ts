@@ -13,3 +13,12 @@ export const dateHeure = (d: string | null | undefined) =>
 export const heure = (d: string) => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 export const slugify = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9_.]+/g, '').slice(0, 30)
+
+/** Normalise un lien saisi : ajoute https:// si absent, refuse tout ce qui n'est pas http(s). */
+export function normUrl(v: string | null | undefined): string | null {
+  const s = (v ?? '').trim()
+  if (!s) return null
+  return /^https?:\/\//i.test(s) ? s : /^[a-z][a-z0-9+.-]*:/i.test(s) ? null : `https://${s}`
+}
+/** Lien sûr pour un href : uniquement http(s), sinon undefined (bloque javascript:, data:…). */
+export const safeHref = (v: string | null | undefined) => (v && /^https?:\/\//i.test(v.trim()) ? v.trim() : undefined)

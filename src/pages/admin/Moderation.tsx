@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { BadgeCheck, Check, ExternalLink, Lock, Trash2, Unlock, X } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { plateformeLabel } from '../../lib/constants'
-import { dateFr, dateHeure, fcfa } from '../../lib/format'
+import { dateFr, dateHeure, fcfa, safeHref } from '../../lib/format'
 import type { Campaign, Screenshot } from '../../lib/types'
 import { Empty, PageLoader, Stars, Verified } from '../../components/ui'
 import { Toolbar, ask, rpc } from './shared'
@@ -39,7 +39,7 @@ export function Verifications() {
                 <button onClick={() => setUser(s.influencer_profiles.user_id)} className="flex items-center gap-1 truncate font-bold hover:underline">{s.influencer_profiles.profiles.nom_complet} {s.influencer_profiles.verifie && <Verified />}</button>
                 <span className="chip">{plateformeLabel(s.plateforme)}</span>
               </div>
-              <a href={s.image_url} target="_blank"><img src={s.image_url} className="max-h-96 w-full rounded-2xl bg-panel object-contain" /></a>
+              <a href={safeHref(s.image_url)} target="_blank"><img src={s.image_url} className="max-h-96 w-full rounded-2xl bg-panel object-contain" /></a>
               <p className="text-xs text-ink-muted">Envoyée le {dateHeure(s.created_at)}{s.note_admin ? ` · ${s.note_admin}` : ''}</p>
               <div className="flex flex-wrap gap-2">
                 {s.statut !== 'validee' && <button className="btn-primary" onClick={() => decide(s.id, 'validee')}><Check className="h-4 w-4" /> Valider</button>}

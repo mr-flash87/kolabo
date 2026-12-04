@@ -1,3 +1,4 @@
+import { normUrl } from '../../lib/format'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Camera } from 'lucide-react'
 import { useAuth } from '../../lib/auth'
@@ -30,7 +31,7 @@ export default function ProfilEntreprise() {
   const save = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true)
     const a = await supabase.from('profiles').update(p).eq('id', profile.id)
-    const b = await supabase.from('company_profiles').update({ nom_entreprise: c.nom_entreprise, secteur: c.secteur, site_web: c.site_web, description: c.description }).eq('user_id', profile.id)
+    const b = await supabase.from('company_profiles').update({ nom_entreprise: c.nom_entreprise, secteur: c.secteur, site_web: normUrl(c.site_web) ?? "", description: c.description }).eq('user_id', profile.id)
     setBusy(false)
     if (a.error || b.error) return toast.err((a.error || b.error)!.message)
     await refreshProfile(); toast.ok('Profil enregistré')

@@ -5,7 +5,7 @@ import { SETTINGS } from '../lib/settings'
 import { useAuth } from '../lib/auth'
 import { errMsg, supabase, uploadImage } from '../lib/supabase'
 import { calcOffre } from '../lib/constants'
-import { fcfa, heure } from '../lib/format'
+import { fcfa, heure, safeHref } from '../lib/format'
 import { payOrder } from '../lib/pay'
 import type { Conversation, Message, Order, Service } from '../lib/types'
 import { Avatar, Field, Modal, PageLoader, Spinner, StatusBadge, toast } from '../components/ui'
@@ -132,7 +132,7 @@ export default function Chat() {
           return (
             <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm shadow-sm ${mine ? 'rounded-br-md bg-brand-700 text-white shadow-glow' : 'rounded-bl-md bg-white dark:bg-slate-800'}`}>
-                {m.type === 'image' && m.image_url ? <a href={m.image_url} target="_blank"><img src={m.image_url} className="max-h-64 rounded-xl" /></a> : <p className="whitespace-pre-wrap break-words">{m.contenu}</p>}
+                {m.type === 'image' && m.image_url ? <a href={safeHref(m.image_url)} target="_blank"><img src={m.image_url} className="max-h-64 rounded-xl" /></a> : <p className="whitespace-pre-wrap break-words">{m.contenu}</p>}
                 <p className={`mt-0.5 text-right text-[10px] ${mine ? 'text-brand-200' : 'text-slate-400'}`}>{heure(m.created_at)}{mine && (m.lu ? ' ✓✓' : ' ✓')}</p>
               </div>
             </div>

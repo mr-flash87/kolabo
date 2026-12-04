@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { AlertTriangle, Ban, CalendarPlus, CheckCircle2, CreditCard, ExternalLink, MessageSquare, Scale, Search } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { ORDER_STATUTS } from '../../lib/constants'
-import { dateFr, dateHeure, fcfa } from '../../lib/format'
+import { dateFr, dateHeure, fcfa, safeHref } from '../../lib/format'
 import type { Order } from '../../lib/types'
 import { Empty, Field, Modal, PageLoader, StatusBadge } from '../../components/ui'
 import { CsvButton, Pager, Row, Toolbar, ask, rpc } from './shared'
@@ -155,9 +155,9 @@ export function OrderAdmin({ id, onClose, onChange }: { id: string | null; onClo
             {(o.preuve_lien || o.preuve_images.length > 0) && (
               <div className="rounded-3xl bg-panel p-4 text-sm">
                 <p className="font-bold">Preuves de livraison</p>
-                {o.preuve_lien && <a href={o.preuve_lien} target="_blank" className="break-all text-brand-700">{o.preuve_lien}</a>}
+                {o.preuve_lien && <a href={safeHref(o.preuve_lien)} target="_blank" className="break-all text-brand-700">{o.preuve_lien}</a>}
                 {o.commentaire_livraison && <p className="mt-1">{o.commentaire_livraison}</p>}
-                <div className="mt-2 flex gap-2 overflow-x-auto">{o.preuve_images.map((u) => <a key={u} href={u} target="_blank"><img src={u} className="h-28 w-20 shrink-0 rounded-xl object-cover" /></a>)}</div>
+                <div className="mt-2 flex gap-2 overflow-x-auto">{o.preuve_images.map((u) => <a key={u} href={safeHref(u)} target="_blank"><img src={u} className="h-28 w-20 shrink-0 rounded-xl object-cover" /></a>)}</div>
               </div>
             )}
             {pays.length > 0 && (

@@ -5,7 +5,7 @@ import { useAuth } from '../../lib/auth'
 import { COULEURS, THEMES, type ThemeId } from '../mediakit/parts'
 import { errMsg, supabase, uploadImage } from '../../lib/supabase'
 import { calcOffre, NICHES, PAYS, PLATEFORMES, SERVICE_TYPES, plateformeLabel, serviceTypeLabel } from '../../lib/constants'
-import { compact, dateFr, fcfa, slugify } from '../../lib/format'
+import { compact, dateFr, fcfa, slugify, safeHref, normUrl } from '../../lib/format'
 import type { InfluencerProfile, Screenshot, Service, SocialAccount } from '../../lib/types'
 import { SETTINGS, pct } from '../../lib/settings'
 import { Avatar, Empty, Field, Modal, PageLoader, PlatformPill, Spinner, Tabs, toast } from '../../components/ui'
@@ -122,7 +122,7 @@ function Reseaux() {
     e.preventDefault()
     if (!edit) return
     const row = {
-      influencer_id: profile!.id, plateforme: edit.plateforme, lien_profil: edit.lien_profil,
+      influencer_id: profile!.id, plateforme: edit.plateforme, lien_profil: normUrl(edit.lien_profil),
       abonnes: Number(edit.abonnes) || 0, vues_moyennes: Number(edit.vues_moyennes) || 0, taux_engagement: Number(edit.taux_engagement) || 0,
       updated_at: new Date().toISOString(),
     }
@@ -146,7 +146,7 @@ function Reseaux() {
           <div className="flex items-center justify-between">
             <PlatformPill id={s.plateforme} />
             <div className="flex gap-1">
-              {s.lien_profil && <a href={s.lien_profil} target="_blank" className="rounded-lg p-2 hover:bg-panel dark:hover:bg-slate-800"><ExternalLink className="h-4 w-4" /></a>}
+              {s.lien_profil && <a href={safeHref(s.lien_profil)} target="_blank" className="rounded-lg p-2 hover:bg-panel dark:hover:bg-slate-800"><ExternalLink className="h-4 w-4" /></a>}
               <button onClick={() => setEdit(s)} className="rounded-lg p-2 hover:bg-panel dark:hover:bg-slate-800"><Pencil className="h-4 w-4" /></button>
               <button onClick={() => del(s.id)} className="rounded-lg p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-950"><Trash2 className="h-4 w-4" /></button>
             </div>
@@ -218,7 +218,7 @@ function Stats() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {items.map((s) => (
             <div key={s.id} className="card overflow-hidden p-0">
-              <a href={s.image_url} target="_blank"><img src={s.image_url} className="aspect-[3/4] w-full object-cover" /></a>
+              <a href={safeHref(s.image_url)} target="_blank"><img src={s.image_url} className="aspect-[3/4] w-full object-cover" /></a>
               <div className="space-y-1 p-2">
                 <div className="flex items-center justify-between"><span className="text-xs font-semibold">{plateformeLabel(s.plateforme)}</span>
                   <button onClick={() => del(s.id)} className="text-red-600"><Trash2 className="h-4 w-4" /></button></div>

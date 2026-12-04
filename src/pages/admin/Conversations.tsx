@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { EyeOff, Search, Send, ShieldAlert } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
-import { dateHeure } from '../../lib/format'
+import { dateHeure, safeHref } from '../../lib/format'
 import { Empty, Modal, PageLoader, Tabs } from '../../components/ui'
 import { Pager, rpc } from './shared'
 
@@ -118,7 +118,7 @@ export function ConversationViewer({ id, onClose }: { id: string | null; onClose
             {msgs.map((m) => (
               <div key={m.id} className={`rounded-2xl p-2.5 text-sm ${m.sender_id === null ? 'bg-brand-50' : m.sender_id === c?.company_id ? 'bg-white' : 'bg-white ring-1 ring-brand-200'}`}>
                 <p className="text-xs font-bold text-ink-muted">{who(m)} · {dateHeure(m.created_at)} {m.masque && <span className="inline-flex items-center gap-0.5 text-red-600"><EyeOff className="h-3 w-3" /> masqué</span>}</p>
-                {m.type === 'image' && m.image_url ? <a href={m.image_url} target="_blank"><img src={m.image_url} className="mt-1 max-h-48 rounded-xl" /></a>
+                {m.type === 'image' && m.image_url ? <a href={safeHref(m.image_url)} target="_blank"><img src={m.image_url} className="mt-1 max-h-48 rounded-xl" /></a>
                   : <p className="whitespace-pre-line">{m.type === 'offre' ? `📄 Offre : ${m.contenu}` : m.contenu}</p>}
               </div>
             ))}

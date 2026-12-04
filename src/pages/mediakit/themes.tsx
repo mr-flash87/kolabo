@@ -1,3 +1,4 @@
+import { safeHref } from '../../lib/format'
 import { Clock, ExternalLink, Heart, MapPin, Share2 } from 'lucide-react'
 import {
   Badge, Captures, Dot, KolaboMark, Photo, Section, StarsRow, compact, dateFr, engagement, fcfa, lieu, plateformeLabel, prixEntreprise,
@@ -34,7 +35,7 @@ export function Classique(k: KitProps) {
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <div className="card border-0 text-white" style={{ background: 'var(--a)' }}><p className="text-sm opacity-80">Audience totale</p><p className="text-3xl font-extrabold">{compact(i.total_abonnes)}</p></div>
           {s.map((a) => (
-            <a key={a.id} href={a.lien_profil ?? undefined} target="_blank" className="card block">
+            <a key={a.id} href={safeHref(a.lien_profil)} target="_blank" className="card block">
               <div className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-sm font-semibold"><Dot id={a.plateforme} />{plateformeLabel(a.plateforme)}</span>{a.lien_profil && <ExternalLink className="h-3.5 w-3.5 text-ink-muted" />}</div>
               <p className="mt-1 text-2xl font-bold">{compact(a.abonnes)}</p>
               <p className="text-xs text-ink-muted">{compact(a.vues_moyennes)} vues moy. · {engagement(a)} eng.</p>
@@ -87,7 +88,7 @@ export function Minimal(k: KitProps) {
         {s.length > 0 && (
           <div className="mt-2 divide-y divide-neutral-100">
             {s.map((a) => (
-              <a key={a.id} href={a.lien_profil ?? undefined} target="_blank" className="flex items-center justify-between py-3 text-sm">
+              <a key={a.id} href={safeHref(a.lien_profil)} target="_blank" className="flex items-center justify-between py-3 text-sm">
                 <span className="font-semibold">{plateformeLabel(a.plateforme)}</span>
                 <span className="text-neutral-500">{compact(a.vues_moyennes)} vues · {engagement(a)} eng.</span>
               </a>
@@ -140,7 +141,7 @@ export function Nuit(k: KitProps) {
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {s.map((a) => (
-            <a key={a.id} href={a.lien_profil ?? undefined} target="_blank" className="rounded-3xl border border-white/10 bg-white/5 p-4 backdrop-blur hover:border-white/30">
+            <a key={a.id} href={safeHref(a.lien_profil)} target="_blank" className="rounded-3xl border border-white/10 bg-white/5 p-4 backdrop-blur hover:border-white/30">
               <p className="flex items-center gap-1.5 text-sm text-white/70"><Dot id={a.plateforme} />{plateformeLabel(a.plateforme)}</p>
               <p className="mt-1 text-2xl font-extrabold">{compact(a.abonnes)}</p>
               <p className="text-xs text-white/50">{compact(a.vues_moyennes)} vues · {engagement(a)}</p>
@@ -243,7 +244,7 @@ export function Soleil(k: KitProps) {
         <div className="relative grid grid-cols-2 gap-3 sm:grid-cols-3">
           <div className="rounded-[2rem] bg-[#2B1B12] p-4 text-white shadow-lg"><p className="text-sm text-white/70">Audience</p><p className="text-3xl font-black">{compact(i.total_abonnes)}</p></div>
           {s.map((a) => (
-            <a key={a.id} href={a.lien_profil ?? undefined} target="_blank" className="rounded-[2rem] bg-white p-4 shadow-lg">
+            <a key={a.id} href={safeHref(a.lien_profil)} target="_blank" className="rounded-[2rem] bg-white p-4 shadow-lg">
               <p className="flex items-center gap-1.5 text-sm font-bold"><Dot id={a.plateforme} />{plateformeLabel(a.plateforme)}</p>
               <p className="text-2xl font-black">{compact(a.abonnes)}</p>
               <p className="text-xs text-[#2B1B12]/60">{engagement(a)} d'engagement</p>
@@ -294,7 +295,7 @@ export function Lien(k: KitProps) {
 
         <div className="mt-5 w-full space-y-3">
           {s.map((a) => (
-            <a key={a.id} href={a.lien_profil ?? undefined} target="_blank" className="flex w-full items-center gap-3 rounded-full bg-white px-5 py-3.5 text-left text-ink shadow-lg transition hover:scale-[1.02]">
+            <a key={a.id} href={safeHref(a.lien_profil)} target="_blank" className="flex w-full items-center gap-3 rounded-full bg-white px-5 py-3.5 text-left text-ink shadow-lg transition hover:scale-[1.02]">
               <Dot id={a.plateforme} /><span className="flex-1 font-bold">{plateformeLabel(a.plateforme)}</span>
               <span className="text-sm font-semibold text-ink-muted">{compact(a.abonnes)}</span>
             </a>

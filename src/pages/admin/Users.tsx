@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BadgeCheck, Ban, ExternalLink, Mail, Pencil, Phone, Search, ShieldCheck, Trash2, UserCog, Wallet } from 'lucide-react'
-import { compact, dateFr, dateHeure, fcfa } from '../../lib/format'
+import { compact, dateFr, dateHeure, fcfa, safeHref } from '../../lib/format'
 import { operateurLabel, plateformeLabel } from '../../lib/constants'
 import { Avatar, Empty, Field, Modal, PageLoader, Stars, StatusBadge, Tabs, Verified } from '../../components/ui'
 import { CsvButton, Pager, Row, Toolbar, ask, rpc } from './shared'
@@ -210,7 +210,7 @@ export function UserDetail({ id, onClose, onChange }: { id: string | null; onClo
                   <div key={r.id} className="rounded-3xl bg-panel p-3 text-sm">
                     <p className="font-bold">{plateformeLabel(r.plateforme)} · {compact(r.abonnes)}</p>
                     <p className="text-xs text-ink-muted">{compact(r.vues_moyennes)} vues moy. · {r.taux_engagement} % eng.</p>
-                    {r.lien_profil && <a href={r.lien_profil} target="_blank" className="text-xs font-semibold text-brand-700">Ouvrir le profil ↗</a>}
+                    {r.lien_profil && <a href={safeHref(r.lien_profil)} target="_blank" className="text-xs font-semibold text-brand-700">Ouvrir le profil ↗</a>}
                   </div>
                 ))}
               </div>

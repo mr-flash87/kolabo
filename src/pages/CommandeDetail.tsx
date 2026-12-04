@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, ArrowLeft, Check, ExternalLink, ImagePlus, MessageCircle, Star, X } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { errMsg, supabase, uploadImage } from '../lib/supabase'
-import { dateHeure, fcfa } from '../lib/format'
+import { dateHeure, fcfa, safeHref, normUrl } from '../lib/format'
 import { payOrder } from '../lib/pay'
 import type { Order } from '../lib/types'
 import { SETTINGS } from '../lib/settings'
@@ -110,9 +110,9 @@ export default function CommandeDetail() {
       {(o.preuve_lien || o.preuve_images.length > 0) && (
         <div className="card space-y-3">
           <p className="font-semibold">Preuves de livraison</p>
-          {o.preuve_lien && <a href={o.preuve_lien} target="_blank" className="flex items-center gap-2 break-all text-sm text-brand-700 underline"><ExternalLink className="h-4 w-4 shrink-0" />{o.preuve_lien}</a>}
+          {o.preuve_lien && <a href={safeHref(o.preuve_lien)} target="_blank" className="flex items-center gap-2 break-all text-sm text-brand-700 underline"><ExternalLink className="h-4 w-4 shrink-0" />{o.preuve_lien}</a>}
           {o.commentaire_livraison && <p className="text-sm">{o.commentaire_livraison}</p>}
-          <div className="grid grid-cols-3 gap-2">{o.preuve_images.map((u) => <a key={u} href={u} target="_blank"><img src={u} className="aspect-square w-full rounded-xl object-cover" /></a>)}</div>
+          <div className="grid grid-cols-3 gap-2">{o.preuve_images.map((u) => <a key={u} href={safeHref(u)} target="_blank"><img src={u} className="aspect-square w-full rounded-xl object-cover" /></a>)}</div>
         </div>
       )}
 
@@ -164,7 +164,7 @@ function DeliverModal({ open, onClose, order, onDone }: { open: boolean; onClose
     try {
       const urls = []
       for (const f of files.slice(0, 6)) urls.push(await uploadImage('preuves', profile!.id, f))
-      const { error } = await supabase.rpc('mark_delivered', { p_order_id: order.id, p_lien: lien, p_images: urls, p_commentaire: com })
+      const { error } = await supabase.rpc('mark_delivered', { p_order_id: order.id, p_lien: normUrl(lien) ?? '', p_images: urls, p_commentaire: com })
       if (error) throw error
       toast.ok('Livraison envoyée !'); onDone()
     } catch (e) { toast.err(errMsg(e)) }

@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { BadgeCheck } from 'lucide-react'
 import type { InfluencerProfile, Profile, Screenshot, Service, SocialAccount } from '../../lib/types'
 import { calcOffre, plateformeColor, plateformeLabel, serviceTypeLabel } from '../../lib/constants'
-import { compact, dateFr, fcfa } from '../../lib/format'
+import { compact, dateFr, fcfa, safeHref } from '../../lib/format'
 import { SETTINGS, pct } from '../../lib/settings'
 
 export type Review = { id: string; note: number; commentaire: string | null; created_at: string; auteur_id: string }
@@ -63,7 +63,7 @@ export function Captures({ sh, className = '', caption = 'text-xs opacity-60' }:
   return (
     <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2">
       {sh.map((x) => (
-        <a key={x.id} href={x.image_url} target="_blank" className="w-32 shrink-0 sm:w-36">
+        <a key={x.id} href={safeHref(x.image_url)} target="_blank" className="w-32 shrink-0 sm:w-36">
           <img src={x.image_url} loading="lazy" className={`aspect-[3/4] w-full object-cover ${className}`} />
           <p className={`mt-1 ${caption}`}>{plateformeLabel(x.plateforme)} · {dateFr(x.created_at)}</p>
         </a>
