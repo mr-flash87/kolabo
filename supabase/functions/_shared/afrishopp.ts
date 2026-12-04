@@ -50,6 +50,28 @@ export async function getPayment(id: string) {
   return { status: String(json.status) as 'PENDING' | 'PROCESSING' | 'SUCCESS' | 'FAILED' | 'CANCELLED', amount: Number(json.amount), raw: json }
 }
 
+/** Opérateurs de retrait (payout) proposés par AfriPay pour un pays, avec leur disponibilité.
+ *  La doc ne fixe pas la forme exacte de la réponse : on lit les noms de champs les plus courants. */
+export type OperateurPayout = { code: string; disponible: boolean; min: number | null; max: number | null }
+export async function listPayoutOperators(country: string) {
+  const json = await call(`/operators?type=payout&country=${encodeURIComponent(country)}`, 'GET')
+  const arr: any[] = Array.isArray(json) ? json : (json.data ?? json.operators ?? json.items ?? json.results ?? [])
+  const num = (...v: unknown[]) => { for (const x of v) { const n = Number(x); if (x != null && x !== '' && Number.isFinite(n)) return n } return null }
+  const list: OperateurPayout[] = (Array.isArray(arr) ? arr : []).map((o) => {
+    if (typeof o === 'string') return { code: o, disponible: true, min: null, max: null }
+    const bools = [o.available, o.is_available, o.enabled, o.is_enabled, o.active, o.is_active, o.payout_enabled, o.payout_available].filter((b) => typeof b === 'boolean')
+    const statut = typeof o.status === 'string' ? o.status : typeof o.availability === 'string' ? o.availability : null
+    const disponible = bools.length ? bools.every(Boolean) : statut ? /^(active|available|up|enabled|operational|online|ok|open)$/i.test(statut) : true
+    return {
+      code: String(o.code ?? o.operator ?? o.operator_code ?? o.id ?? ''),
+      disponible,
+      min: num(o.min_amount, o.minimum_amount, o.amount_min, o.min, o.limits?.min, o.payout?.min_amount),
+      max: num(o.max_amount, o.maximum_amount, o.amount_max, o.max, o.limits?.max, o.payout?.max_amount),
+    }
+  }).filter((o) => o.code)
+  return { list, raw: json }
+}
+
 /** Envoie de l'argent vers un compte Mobile Money. */
 export async function createPayout(input: {
   merchantReference: string; amount: number; country: string; operator: string; phone: string; name?: string

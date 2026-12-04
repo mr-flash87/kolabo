@@ -8,6 +8,7 @@ import type { Wallet as W, Withdrawal } from '../../lib/types'
 import { SETTINGS } from '../../lib/settings'
 import { Field, MarqueLogo, Modal, PageLoader, Spinner, Tabs, toast } from '../../components/ui'
 
+type Dispo = Record<string, { disponible: boolean; min: number | null; max: number | null }>
 type Tx = { id: string; type: string; montant: number; libelle: string; created_at: string }
 const WSTAT: Record<string, [string, string]> = {
   en_attente: ['En attente', 'bg-amber-100 text-amber-800'], en_cours: ['En cours', 'bg-sky-100 text-sky-800'],
@@ -24,6 +25,27 @@ export default function Gains() {
   const pays = PAYS.find((p) => p.id === profile?.pays) ?? PAYS[0]
   const [f, setF] = useState({ montant: '', operateur: pays.operateurs[0].code, numero: '' })
   const [busy, setBusy] = useState(false)
+  // Disponibilité des opérateurs : undefined = vérification en cours, null = inconnue (on laisse choisir)
+  const [dispo, setDispo] = useState<Dispo | null | undefined>(undefined)
+  const estDispo = (code: string) => !dispo || dispo[code]?.disponible !== false
+  const verifierOperateurs = async () => {
+    setDispo(undefined)
+    const { data, error } = await supabase.functions.invoke('payments', { body: { action: 'payout_operators', country: pays.iso } })
+    const ops: Dispo | null = !error && data?.operateurs ? data.operateurs : null
+    setDispo(ops)
+    // Sélectionne automatiquement un opérateur disponible
+    setF((cur) => {
+      const ok = (c: string) => !ops || ops[c]?.disponible !== false
+      if (ok(cur.operateur)) return cur
+      const premier = pays.operateurs.find((o) => ok(o.code))
+      return premier ? { ...cur, operateur: premier.code } : cur
+    })
+  }
+  useEffect(() => { if (open) verifierOperateurs() }, [open])
+  const choix = dispo?.[f.operateur]
+  const aucunDispo = !!dispo && pays.operateurs.every((o) => !estDispo(o.code))
+  const montantN = Number(f.montant)
+  const horsLimites = !!f.montant && ((choix?.min != null && montantN < choix.min) || (choix?.max != null && montantN > choix.max))
 
   const load = async () => {
     const [a, b, c] = await Promise.all([
@@ -37,10 +59,11 @@ export default function Gains() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
+    if (!estDispo(f.operateur)) return toast.err('Cet opérateur est indisponible pour le moment. Choisis-en un autre.')
     setBusy(true)
     const { error } = await supabase.rpc('request_withdrawal', { p_montant: Number(f.montant), p_operateur: f.operateur, p_numero: `${pays.code}${f.numero.replace(/\D/g, '')}`, p_pays: pays.iso })
     setBusy(false)
-    if (error) return toast.err(error.message)
+    if (error) { if (/indisponible/i.test(error.message)) verifierOperateurs(); return toast.err(error.message) }
     toast.ok('Demande de retrait envoyée'); setOpen(false); setF({ ...f, montant: '' }); setTab('wd'); load()
   }
 
@@ -89,20 +112,32 @@ export default function Gains() {
             <input className="input" type="number" min={SETTINGS.retrait_min} max={w.solde_disponible} required value={f.montant} onChange={(e) => setF({ ...f, montant: e.target.value })} />
           </Field>
           <button type="button" className="text-sm text-brand-700 underline" onClick={() => setF({ ...f, montant: String(w.solde_disponible) })}>Tout retirer</button>
-          <Field label="Opérateur">
+          <Field label="Opérateur" hint={dispo === undefined ? 'Vérification des opérateurs disponibles…' : choix && (choix.min != null || choix.max != null) ? `Limites ${operateurLabel(f.operateur)} : ${choix.min != null ? `min ${fcfa(choix.min)}` : ''}${choix.min != null && choix.max != null ? ' · ' : ''}${choix.max != null ? `max ${fcfa(choix.max)}` : ''}` : undefined}>
             <div className="grid grid-cols-2 gap-2">
-              {pays.operateurs.map((o) => (
-                <button type="button" key={o.code} onClick={() => setF({ ...f, operateur: o.code })} aria-pressed={f.operateur === o.code}
-                  className={`flex items-center gap-2.5 rounded-2xl border p-2.5 text-left text-sm font-semibold transition ${f.operateur === o.code ? 'border-brand-600 bg-brand-50 ring-2 ring-brand-600/20 dark:bg-brand-900/30' : 'border-line hover:border-brand-300 dark:border-slate-700'}`}>
-                  <MarqueLogo nom={o.code} size={32} />{o.label}
-                </button>
-              ))}
+              {pays.operateurs.map((o) => {
+                const ok = estDispo(o.code)
+                const sel = f.operateur === o.code && ok
+                return (
+                  <button type="button" key={o.code} disabled={!ok || dispo === undefined} onClick={() => setF({ ...f, operateur: o.code })} aria-pressed={sel}
+                    className={`relative flex items-center gap-2.5 rounded-2xl border p-2.5 text-left text-sm font-semibold transition disabled:cursor-not-allowed ${!ok ? 'border-line bg-slate-50 opacity-60 grayscale dark:border-slate-700 dark:bg-slate-800/40' : sel ? 'border-brand-600 bg-brand-50 ring-2 ring-brand-600/20 dark:bg-brand-900/30' : 'border-line hover:border-brand-300 dark:border-slate-700'}`}>
+                    <MarqueLogo nom={o.code} size={32} />
+                    <span className="min-w-0">
+                      <span className="block truncate">{o.label}</span>
+                      {dispo === undefined ? <span className="block text-[11px] font-normal text-ink-muted">Vérification…</span>
+                        : !ok ? <span className="block text-[11px] font-medium text-red-600">Indisponible pour le moment</span>
+                        : dispo ? <span className="block text-[11px] font-medium text-emerald-600">Disponible</span> : null}
+                    </span>
+                  </button>
+                )
+              })}
             </div>
+            {aucunDispo && <p className="mt-2 rounded-xl bg-amber-50 p-2.5 text-sm text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">Aucun opérateur n’est disponible pour le moment. Réessaie un peu plus tard. <button type="button" className="font-semibold underline" onClick={verifierOperateurs}>Revérifier</button></p>}
+            {horsLimites && <p className="mt-2 text-sm text-red-600">Montant hors des limites de {operateurLabel(f.operateur)}.</p>}
           </Field>
           <Field label="Numéro Mobile Money" hint="Le compte doit être à votre nom">
             <div className="flex gap-2"><span className="input w-20 shrink-0 text-center">{pays.code}</span><input className="input" type="tel" required value={f.numero} onChange={(e) => setF({ ...f, numero: e.target.value })} /></div>
           </Field>
-          <button className="btn-primary w-full" disabled={busy}>{busy && <Spinner />} Confirmer le retrait</button>
+          <button className="btn-primary w-full" disabled={busy || dispo === undefined || aucunDispo || !estDispo(f.operateur) || horsLimites}>{busy && <Spinner />} Confirmer le retrait</button>
         </form>
       </Modal>
     </div>

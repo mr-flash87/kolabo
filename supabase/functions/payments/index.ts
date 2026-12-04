@@ -7,7 +7,7 @@
 // =====================================================================
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4'
 import { corsHeaders, json } from '../_shared/cors.ts'
-import { AfriPayError, afripayConfigured, createPayment, createPayout, getPayment } from '../_shared/afrishopp.ts'
+import { AfriPayError, afripayConfigured, createPayment, createPayout, getPayment, listPayoutOperators } from '../_shared/afrishopp.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
@@ -24,6 +24,47 @@ function appOrigin(req: Request) {
   return /^https?:\/\/[^/]+$/.test(o) ? o : (Deno.env.get('APP_URL') ?? '')
 }
 
+// Opérateurs de retrait proposés par KOLABO, par pays (codes AfriPay)
+const OPERATEURS: Record<string, string[]> = {
+  CIV: ['CIV_ORANGE', 'CIV_MTN', 'CIV_MOOV', 'CIV_WAVE'], SEN: ['SEN_ORANGE', 'SEN_WAVE', 'SEN_FREE'],
+  BFA: ['BFA_ORANGE', 'BFA_MOOV'], MLI: ['MLI_ORANGE', 'MLI_MOOV'], BEN: ['BEN_MTN', 'BEN_MOOV'], TGO: ['TGO_MOOV', 'TGO_T'],
+}
+
+/** Disponibilité des opérateurs de retrait d'un pays (cache 5 min en base, table payout_operator_status). */
+async function payoutOperators(country: string) {
+  const codes = OPERATEURS[country]
+  if (!codes) return { error: 'Pays inconnu' }
+  if ((await paymentMode()) === 'simulation' || !afripayConfigured()) {
+    return { pays: country, source: 'simulation', operateurs: Object.fromEntries(codes.map((c) => [c, { disponible: true, min: null, max: null }])) }
+  }
+  const { data: cache } = await admin.from('payout_operator_status').select('code, disponible, montant_min, montant_max, updated_at').eq('pays', country)
+  const frais = (cache ?? []).length === codes.length && (cache ?? []).every((r) => Date.now() - new Date(r.updated_at).getTime() < 5 * 60_000)
+  const depuisCache = () => ({ pays: country, operateurs: Object.fromEntries((cache ?? []).map((r) => [r.code, { disponible: r.disponible, min: r.montant_min, max: r.montant_max }])) })
+  if (frais) return { ...depuisCache(), source: 'cache' }
+  try {
+    const { list, raw } = await listPayoutOperators(country)
+    const parCode = new Map(list.map((o) => [o.code.toUpperCase(), o]))
+    const now = new Date().toISOString()
+    // Réponse vide ou codes dans un format inattendu : on ne bloque personne, on garde la réponse pour analyse
+    if (!codes.some((c) => parCode.has(c))) {
+      console.error('payout_operators: aucun code reconnu', JSON.stringify(raw).slice(0, 2000))
+      await admin.from('payout_operator_status').upsert(codes.map((code, i) => ({ code, pays: country, disponible: true, montant_min: null, montant_max: null, raw: i === 0 ? { reponse_afripay_non_reconnue: raw } : null, updated_at: now })), { onConflict: 'code' })
+      return { pays: country, source: 'inconnu', operateurs: null }
+    }
+    const rows = codes.map((code) => {
+      const o = parCode.get(code)
+      return { code, pays: country, disponible: !!o && o.disponible, montant_min: o?.min ?? null, montant_max: o?.max ?? null, raw: o ? null : { absent_de_la_liste_afripay: true }, updated_at: now }
+    })
+    rows[0] = { ...rows[0], raw: { reponse_afripay: raw } as any }
+    await admin.from('payout_operator_status').upsert(rows, { onConflict: 'code' })
+    return { pays: country, source: 'afripay', operateurs: Object.fromEntries(rows.map((r) => [r.code, { disponible: r.disponible, min: r.montant_min, max: r.montant_max }])) }
+  } catch (e) {
+    console.error('payout_operators', (e as Error).message)
+    // AfriPay injoignable : on renvoie le dernier état connu, sinon « inconnu » (le client laisse choisir)
+    return (cache ?? []).length ? { ...depuisCache(), source: 'cache_ancien' } : { pays: country, source: 'inconnu', operateurs: null }
+  }
+}
+
 async function confirmPaid(payment: any, order: any) {
   const { error } = await admin.rpc('mark_order_paid', { p_order_id: order.id, p_provider_reference: payment.provider_reference, p_montant: payment.montant })
   if (error) {
@@ -36,11 +77,15 @@ async function confirmPaid(payment: any, order: any) {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+  let lastPayoutOperator: string | null = null // opérateur de l'envoi en cours (pour le marquer indisponible si refusé)
   try {
+    const body = await req.json().catch(() => ({}))
+    const { action, order_id, withdrawal_id, country } = body ?? {}
+    // Liste publique (aucune donnée personnelle) : disponibilité des opérateurs de retrait
+    if (action === 'payout_operators') return json(await payoutOperators(String(country ?? '').toUpperCase()))
     const userClient = createClient(SUPABASE_URL, ANON_KEY, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } })
     const { data: { user } } = await userClient.auth.getUser()
     if (!user) return json({ error: 'Non connecté' }, 401)
-    const { action, order_id, withdrawal_id } = await req.json()
     const mode = await paymentMode()
 
     // ---------- Paiement d'une commande ----------
@@ -105,6 +150,7 @@ Deno.serve(async (req) => {
       }
       if (!afripayConfigured()) return json({ error: 'AfriPay n’est pas configuré' }, 503)
 
+      lastPayoutOperator = w.operateur
       const r = await createPayout({
         merchantReference: `RET-${w.id}`, amount: w.montant, country: w.pays, operator: w.operateur,
         phone: String(w.numero).replace(/[^\d+]/g, ''), name: w.profiles?.nom_complet,
@@ -118,6 +164,9 @@ Deno.serve(async (req) => {
   } catch (e) {
     console.error(e)
     if (e instanceof AfriPayError) {
+      if (e.code === 'OPERATOR_NOT_AVAILABLE' && lastPayoutOperator) {
+        await admin.from('payout_operator_status').update({ disponible: false, updated_at: new Date().toISOString() }).eq('code', lastPayoutOperator)
+      }
       const msg: Record<string, string> = {
         INSUFFICIENT_BALANCE: 'Solde AfriPay insuffisant pour ce retrait (montant + frais).',
         PAYOUT_NOT_ALLOWED: 'Les envois ne sont pas encore autorisés sur votre application AfriPay.',
