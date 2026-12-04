@@ -5,6 +5,7 @@ import {
   MessageCircle, Search, ShieldAlert, ShieldCheck, Sparkles, Star, Wallet, X, Zap,
 } from 'lucide-react'
 import Logo from '../components/Logo'
+import { MarqueLogo } from '../components/ui'
 import { AnnonceBar } from '../components/Annonce'
 import { SETTINGS, pct, useSettings } from '../lib/settings'
 import { calcOffre } from '../lib/constants'
@@ -29,7 +30,7 @@ function Titre({ eyebrow, children, sub, left = false, dark = false }: { eyebrow
 
 const LIENS = [['Fonctionnalités', '#fonctionnalites'], ['Comment ça marche', '#comment'], ['Sécurité', '#securite'], ['Tarifs', '#tarifs'], ['FAQ', '#faq']]
 const PAIEMENTS: [string, string][] = [['Wave', '#1DC4FF'], ['Orange Money', '#FF7900'], ['MTN MoMo', '#FFCC00'], ['Moov Money', '#0066B3'], ['Free Money', '#E3001B']]
-const RESEAUX: [string, string][] = [['TikTok', '#111827'], ['Instagram', 'linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)'], ['YouTube', '#FF0000'], ['Snapchat', '#FFFC00'], ['Facebook', '#1877F2']]
+const RESEAUX: [string, string][] = [['TikTok', '#111827'], ['Instagram', 'linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)'], ['YouTube', '#FF0000'], ['Snapchat', '#FFFC00'], ['Facebook', '#1877F2'], ['X', '#000000']]
 
 /* ---------- Navigation ---------- */
 function Nav() {
@@ -238,7 +239,7 @@ export default function Landing() {
               <p className="mb-3 text-center text-xs font-bold uppercase tracking-wider text-ink-muted md:text-left">{t as string}</p>
               <div className="flex flex-wrap justify-center gap-2 md:justify-start">
                 {(l as [string, string][]).map(([n, c]) => (
-                  <span key={n} className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-sm font-bold dark:border-slate-700 dark:bg-slate-900"><span className="h-3.5 w-3.5 rounded-[5px]" style={{ background: c }} />{n}</span>
+                  <span key={n} className="inline-flex items-center gap-2 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-3.5 text-sm font-bold dark:border-slate-700 dark:bg-slate-900"><MarqueLogo nom={n} size={22} couleur={c} />{n}</span>
                 ))}
               </div>
             </div>

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { BadgeCheck } from 'lucide-react'
 import type { InfluencerProfile, Profile, Screenshot, Service, SocialAccount } from '../../lib/types'
+import { MarqueLogo } from '../../components/ui'
 import { calcOffre, plateformeColor, plateformeLabel, serviceTypeLabel } from '../../lib/constants'
 import { compact, dateFr, fcfa, safeHref } from '../../lib/format'
 import { SETTINGS, pct } from '../../lib/settings'
@@ -47,7 +48,7 @@ export function Badge({ className = '' }: { className?: string }) {
 }
 
 export function Dot({ id }: { id: string }) {
-  return <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: plateformeColor(id) }} />
+  return <MarqueLogo nom={id} size={18} couleur={plateformeColor(id)} />
 }
 
 export function StarsRow({ n, className = '' }: { n: number; className?: string }) {

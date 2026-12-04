@@ -6,7 +6,7 @@ import { PAYS, operateurLabel } from '../../lib/constants'
 import { dateHeure, fcfa } from '../../lib/format'
 import type { Wallet as W, Withdrawal } from '../../lib/types'
 import { SETTINGS } from '../../lib/settings'
-import { Field, Modal, PageLoader, Spinner, Tabs, toast } from '../../components/ui'
+import { Field, MarqueLogo, Modal, PageLoader, Spinner, Tabs, toast } from '../../components/ui'
 
 type Tx = { id: string; type: string; montant: number; libelle: string; created_at: string }
 const WSTAT: Record<string, [string, string]> = {
@@ -77,7 +77,7 @@ export default function Gains() {
           {wd.length === 0 && <p className="muted p-4">Aucun retrait.</p>}
           {wd.map((r) => (
             <div key={r.id} className="flex items-center justify-between gap-3 p-4">
-              <div><p className="font-semibold">{fcfa(r.montant)}</p><p className="text-xs text-ink-muted">{operateurLabel(r.operateur)} · {r.numero} · {dateHeure(r.created_at)}</p>{r.note_admin && <p className="text-xs text-red-600">{r.note_admin}</p>}</div>
+              <div><p className="font-semibold">{fcfa(r.montant)}</p><p className="flex items-center gap-1.5 text-xs text-ink-muted"><MarqueLogo nom={r.operateur} size={16} />{operateurLabel(r.operateur)} · {r.numero} · {dateHeure(r.created_at)}</p>{r.note_admin && <p className="text-xs text-red-600">{r.note_admin}</p>}</div>
               <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${WSTAT[r.statut]?.[1]}`}>{WSTAT[r.statut]?.[0]}</span>
             </div>
           ))}
@@ -89,7 +89,16 @@ export default function Gains() {
             <input className="input" type="number" min={SETTINGS.retrait_min} max={w.solde_disponible} required value={f.montant} onChange={(e) => setF({ ...f, montant: e.target.value })} />
           </Field>
           <button type="button" className="text-sm text-brand-700 underline" onClick={() => setF({ ...f, montant: String(w.solde_disponible) })}>Tout retirer</button>
-          <Field label="Opérateur"><select className="input" value={f.operateur} onChange={(e) => setF({ ...f, operateur: e.target.value })}>{pays.operateurs.map((o) => <option key={o.code} value={o.code}>{o.label}</option>)}</select></Field>
+          <Field label="Opérateur">
+            <div className="grid grid-cols-2 gap-2">
+              {pays.operateurs.map((o) => (
+                <button type="button" key={o.code} onClick={() => setF({ ...f, operateur: o.code })} aria-pressed={f.operateur === o.code}
+                  className={`flex items-center gap-2.5 rounded-2xl border p-2.5 text-left text-sm font-semibold transition ${f.operateur === o.code ? 'border-brand-600 bg-brand-50 ring-2 ring-brand-600/20 dark:bg-brand-900/30' : 'border-line hover:border-brand-300 dark:border-slate-700'}`}>
+                  <MarqueLogo nom={o.code} size={32} />{o.label}
+                </button>
+              ))}
+            </div>
+          </Field>
           <Field label="Numéro Mobile Money" hint="Le compte doit être à votre nom">
             <div className="flex gap-2"><span className="input w-20 shrink-0 text-center">{pays.code}</span><input className="input" type="tel" required value={f.numero} onChange={(e) => setF({ ...f, numero: e.target.value })} /></div>
           </Field>

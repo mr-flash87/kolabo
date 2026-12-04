@@ -49,7 +49,7 @@ export function StatusBadge({ statut }: { statut: string }) {
 export function PlatformPill({ id }: { id: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-xs font-medium dark:border-slate-700">
-      <span className="h-2 w-2 rounded-full" style={{ background: plateformeColor(id) }} />
+      <MarqueLogo nom={id} size={16} couleur={plateformeColor(id)} />
       {plateformeLabel(id)}
     </span>
   )
@@ -120,4 +120,26 @@ export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; on
       ))}
     </div>
   )
+}
+
+/* ---------- Logos officiels (opérateurs Mobile Money et réseaux sociaux) ---------- */
+const LOGOS: Record<string, string> = {
+  orange: 'orange', mtn: 'mtn', moov: 'moov', flooz: 'moov',
+  tiktok: 'tiktok', youtube: 'youtube', facebook: 'facebook', snapchat: 'snapchat', x: 'x', twitter: 'x',
+}
+/** Trouve le logo à partir d'un nom ou d'un code : "Orange Money", "CIV_MTN", "tiktok", "X (Twitter)"… */
+export function logoSrc(nom: string): string | null {
+  const n = nom.toLowerCase()
+  const k = Object.keys(LOGOS).find((k) => n === k || n.includes(k + ' ') || n.startsWith(k + '_') || n.endsWith('_' + k) || n.startsWith(k))
+  return k ? `/logos/${LOGOS[k]}.webp` : null
+}
+export function MarqueLogo({ nom, size = 20, couleur, className = '' }: { nom: string; size?: number; couleur?: string; className?: string }) {
+  const src = logoSrc(nom)
+  const rond = src && /tiktok|youtube|facebook|x\.webp/.test(src)
+  if (src) return <img src={src} alt={nom} width={size} height={size} loading="lazy" className={`shrink-0 object-cover ${rond ? 'rounded-full' : 'rounded-[28%]'} ${className}`} style={{ width: size, height: size }} />
+  // Pas de logo fourni : pastille à la couleur de la marque avec son initiale
+  const n = nom.toLowerCase()
+  const fond = couleur ?? (n.includes('wave') ? '#1DC4FF' : n.includes('free') ? '#E3001B' : n.includes('insta') ? 'linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)' : n.endsWith('_t') || n.includes('t-money') ? '#FFD100' : '#94A3B8')
+  const lettre = (n.match(/^[a-z]{3}_(.)/)?.[1] ?? n[0] ?? '?').toUpperCase()
+  return <span className={`inline-flex shrink-0 items-center justify-center rounded-[28%] font-extrabold text-white ${className}`} style={{ width: size, height: size, background: fond, fontSize: size * 0.5 }} aria-hidden>{lettre}</span>
 }
