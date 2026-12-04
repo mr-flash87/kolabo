@@ -103,14 +103,19 @@ async function envoyerEmail(n: Notif) {
   const url = SITE + (n.lien?.startsWith('/') ? n.lien : '/accueil')
   const bouton = n.type === 'campagne' ? 'Voir la campagne' : n.type === 'argent' ? 'Voir mes gains' : n.type === 'commande' ? 'Voir la commande' : 'Ouvrir KOLABO'
   try {
-    await smtp().sendMail({
-      from: { name: 'KOLABO', address: SMTP_USER }, to, subject: n.titre,
+    const info = await smtp().sendMail({
+      from: { name: 'KOLABO', address: SMTP_USER }, replyTo: SMTP_USER, to, subject: n.titre,
+      headers: { 'List-Unsubscribe': `<${SITE}/accueil?notifs=1>` },
       text: `Bonjour ${prenom},\n\n${n.titre}\n${n.corps ?? ''}\n\n${bouton} : ${url}\n\n— L'équipe KOLABO`,
       html: emailHtml({ prenom, titre: n.titre, corps: n.corps ?? '', url, bouton }),
     })
-    return true
+    const refuse = (info.rejected ?? []).length > 0
+    await admin.from('email_log').insert({ notification_id: n.id, user_id: n.user_id, sujet: n.titre, statut: refuse ? 'refuse' : 'accepte',
+      reponse: `${info.response ?? ''} | id ${info.messageId ?? ''}`.slice(0, 500) })
+    return !refuse
   } catch (e) {
     console.error('email', (e as Error).message)
+    await admin.from('email_log').insert({ notification_id: n.id, user_id: n.user_id, sujet: n.titre, statut: 'erreur', reponse: (e as Error).message.slice(0, 500) })
     await admin.from('notifications').update({ email_envoye: false }).eq('id', n.id) // pourra être retenté
     return false
   }
