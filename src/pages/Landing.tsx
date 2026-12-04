@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, BadgeCheck, BarChart3, Building2, CheckCircle2, ChevronDown, Copy, Globe, Link2, Lock, Megaphone, Menu,
+  ArrowRight, BadgeCheck, BarChart3, Building2, CheckCircle2, ChevronDown, Link2, Lock, Megaphone, Menu,
   MessageCircle, Search, ShieldAlert, ShieldCheck, Sparkles, Star, Wallet, X, Zap,
 } from 'lucide-react'
 import Logo from '../components/Logo'
@@ -59,55 +59,80 @@ function Nav() {
   )
 }
 
-/* ---------- Visuel du héro ---------- */
+/* ---------- Vraies captures de l'application ---------- */
+function Navigateur({ src, alt, url, className = '' }: { src: string; alt: string; url: string; className?: string }) {
+  return (
+    <div className={`overflow-hidden rounded-2xl border border-line bg-white shadow-float md:rounded-3xl dark:border-slate-700 dark:bg-slate-900 ${className}`}>
+      <div className="flex items-center gap-2 border-b border-line bg-panel px-3 py-2 md:px-4 md:py-2.5 dark:border-slate-700 dark:bg-slate-800">
+        <span className="flex gap-1.5">{['#FF5F57', '#FEBC2E', '#28C840'].map((c) => <span key={c} className="h-2 w-2 rounded-full md:h-2.5 md:w-2.5" style={{ background: c }} />)}</span>
+        <span className="mx-auto flex min-w-0 items-center gap-1.5 truncate rounded-md bg-white px-3 py-0.5 text-[10px] font-semibold text-ink-muted md:text-xs dark:bg-slate-900"><Lock className="h-3 w-3 shrink-0" />{url}</span>
+        <span className="w-8 md:w-10" />
+      </div>
+      <img src={src} alt={alt} width={1600} height={1000} loading="lazy" decoding="async" className="block w-full" />
+    </div>
+  )
+}
+function Telephone({ src, alt, className = '' }: { src: string; alt: string; className?: string }) {
+  return (
+    <div className={`overflow-hidden rounded-[1.6rem] border-[5px] border-ink bg-ink shadow-float md:rounded-[2.4rem] md:border-[8px] ${className}`}>
+      <img src={src} alt={alt} width={780} height={1328} loading="lazy" decoding="async" className="block w-full rounded-[1.2rem] md:rounded-[1.9rem]" />
+    </div>
+  )
+}
+const Legende = ({ className = '' }: { className?: string }) => (
+  <p className={`text-center text-xs font-medium text-ink-muted ${className}`}>Captures réelles de l'application KOLABO · profils et montants de démonstration</p>
+)
+
 function HeroVisual() {
   return (
-    <div className="relative mx-auto w-full max-w-[520px] pb-20 pt-6">
-      <div className="absolute inset-6 -z-0 rounded-[3rem] bg-gradient-to-br from-brand-400/30 via-brand-700/20 to-transparent blur-3xl" />
-      {/* Carte media kit */}
-      <div className="relative mx-auto w-[86%] overflow-hidden rounded-[2rem] border border-line bg-white shadow-float dark:border-slate-700 dark:bg-slate-900">
-        <div className="h-24 bg-gradient-to-br from-brand-500 via-brand-700 to-brand-900 md:h-28">
-          <div className="dot-grid h-full w-full opacity-30" />
+    <div className="relative mx-auto w-full max-w-5xl pb-10 md:pb-16">
+      <div className="absolute inset-x-10 top-10 -z-0 h-2/3 rounded-full bg-brand-500/20 blur-3xl" />
+      <Navigateur src="/vitrine/dashboard.webp" alt="Tableau de bord d'un créateur sur KOLABO" url="kolabo.pixelpub.online/accueil" className="relative mr-[14%] md:mr-[10%]" />
+      <Telephone src="/vitrine/mediakit.webp" alt="Media kit public d'une créatrice" className="absolute bottom-0 right-0 w-[30%] max-w-[260px] md:w-[23%]" />
+    </div>
+  )
+}
+
+const VISITE = [
+  { id: 'dashboard', titre: 'Tableau de bord', I: BarChart3, img: '/vitrine/dashboard.webp', tel: false, url: 'kolabo.pixelpub.online/accueil',
+    texte: 'Le créateur suit son solde disponible, l\'argent en séquestre et chaque commande, de la commande au paiement.',
+    points: ['Solde disponible et en séquestre', 'Commandes et statuts en temps réel', 'Retrait vers Mobile Money en un clic'] },
+  { id: 'recherche', titre: 'Recherche de créateurs', I: Search, img: '/vitrine/recherche.webp', tel: false, url: 'kolabo.pixelpub.online/recherche',
+    texte: 'Les marques filtrent par réseau, niche, pays, ville, audience, engagement et budget.',
+    points: ['Profils vérifiés et notes des marques', 'Audience et engagement par réseau', 'Tarifs affichés dès la recherche'] },
+  { id: 'chat', titre: 'Messagerie et offres', I: MessageCircle, img: '/vitrine/chat.webp', tel: true, url: '',
+    texte: 'On discute, le créateur envoie son offre dans le chat, la marque paie : tout reste dans la conversation.',
+    points: ['Offre détaillée avec prix et délai', 'Paiement sécurisé jusqu\'à la validation', 'Coordonnées masquées automatiquement'] },
+  { id: 'mediakit', titre: 'Media kit public', I: Link2, img: '/vitrine/mediakit.webp', tel: true, url: '',
+    texte: 'Une page pro à partager dans sa bio : réseaux, audience, prestations, avis. 6 modèles au choix.',
+    points: ['Lien à son nom : kolabo/@pseudo', 'Statistiques vérifiées par l\'équipe', 'Bouton « Commander » pour les marques'] },
+]
+function Visite() {
+  const [i, setI] = useState(0)
+  const v = VISITE[i]
+  return (
+    <div className="mt-12">
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 md:mx-0 md:justify-center md:px-0">
+        {VISITE.map((t, k) => (
+          <button key={t.id} onClick={() => setI(k)} aria-pressed={k === i}
+            className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold transition ${k === i ? 'bg-ink text-white shadow-float dark:bg-white dark:text-ink' : 'border border-line bg-white text-ink-soft hover:border-ink/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'}`}>
+            <t.I className="h-4 w-4" />{t.titre}
+          </button>
+        ))}
+      </div>
+      <div className="mt-8 grid items-center gap-10 lg:grid-cols-[1fr_2fr]">
+        <div className="order-2 lg:order-1">
+          <p className="text-2xl font-extrabold tracking-tight">{v.titre}</p>
+          <p className="mt-2 font-medium text-ink-muted">{v.texte}</p>
+          <ul className="mt-5 space-y-2.5">{v.points.map((pt) => <li key={pt} className="flex items-start gap-2 font-semibold"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />{pt}</li>)}</ul>
         </div>
-        <div className="px-5 pb-5">
-          <div className="-mt-10 flex items-end justify-between">
-            <div className="h-20 w-20 rounded-full border-4 border-white bg-gradient-to-br from-orange-300 to-rose-400 dark:border-slate-900" />
-            <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Disponible</span>
-          </div>
-          <p className="mt-2 text-lg font-extrabold">Aïcha Koné <BadgeCheck className="inline h-5 w-5 fill-brand-700 text-white" /></p>
-          <p className="text-xs font-medium text-ink-muted">Lifestyle · Food · Abidjan 🇨🇮</p>
-          <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-            {[['245 K', 'TikTok'], ['82 K', 'Instagram'], ['6,4 %', 'Engagement']].map(([a, b]) => (
-              <div key={b} className="rounded-2xl bg-panel py-2.5 dark:bg-slate-800"><p className="font-extrabold">{a}</p><p className="text-[10px] font-semibold text-ink-muted">{b}</p></div>
-            ))}
-          </div>
-          <div className="mt-3 flex items-center justify-between rounded-2xl border border-line px-4 py-3 text-sm dark:border-slate-700">
-            <span className="font-semibold">Vidéo TikTok sponsorisée</span><span className="font-extrabold text-brand-700">75 000 F</span>
-          </div>
+        <div className="order-1 rounded-4xl bg-gradient-to-br from-brand-50 to-canvas p-4 md:p-8 lg:order-2 dark:from-slate-900 dark:to-slate-900">
+          {v.tel
+            ? <Telephone key={v.id} src={v.img} alt={v.titre} className="mx-auto w-[62%] max-w-[300px]" />
+            : <Navigateur key={v.id} src={v.img} alt={v.titre} url={v.url} />}
         </div>
       </div>
-      {/* Paiement sécurisé */}
-      <div className="floaty absolute bottom-0 left-0 w-[200px] rounded-2xl border border-line bg-white p-3.5 shadow-float md:w-[215px] dark:border-slate-700 dark:bg-slate-900">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><Lock className="h-4 w-4" /></span>
-          <div><p className="text-[11px] font-semibold text-ink-muted">Paiement sécurisé</p><p className="text-sm font-extrabold">78 750 F</p></div>
-        </div>
-        <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-panel"><div className="h-full w-2/3 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600" /></div>
-        <p className="mt-1.5 text-[10px] font-semibold text-ink-muted">En séquestre · libéré à la validation</p>
-      </div>
-      {/* Notification */}
-      <div className="floaty absolute -right-1 top-0 w-[200px] rounded-2xl bg-ink p-3 text-white shadow-float [animation-delay:.8s] sm:right-0 md:w-[220px]">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-700"><Sparkles className="h-4 w-4" /></span>
-          <div className="min-w-0"><p className="truncate text-xs font-bold">Nouvelle commande</p><p className="truncate text-[11px] text-white/60">Jus Bon SARL · 75 000 F</p></div>
-        </div>
-      </div>
-      {/* Avis */}
-      <div className="floaty absolute bottom-3 right-0 hidden w-[200px] rounded-2xl border border-line bg-white p-3 shadow-float [animation-delay:1.4s] sm:block dark:border-slate-700 dark:bg-slate-900">
-        <div className="flex gap-0.5">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />)}</div>
-        <p className="mt-1.5 text-[11px] font-semibold leading-snug">« Vidéo livrée en 48 h, +30 % de ventes. »</p>
-        <p className="mt-1 text-[10px] text-ink-muted">Marque · Dakar 🇸🇳</p>
-      </div>
+      <Legende className="mt-6" />
     </div>
   )
 }
@@ -142,32 +167,6 @@ function Simulateur() {
     </div>
   )
 }
-
-/* ---------- Aperçu media kit ---------- */
-function MediaKitPreview() {
-  return (
-    <div className="relative mx-auto w-full max-w-[320px] rounded-[2.5rem] border-[10px] border-ink bg-white p-4 shadow-float">
-      <div className="mx-auto mb-3 h-1.5 w-16 rounded-full bg-slate-200" />
-      <div className="h-20 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-800" />
-      <div className="-mt-8 ml-3 h-16 w-16 rounded-full border-4 border-white bg-gradient-to-br from-orange-300 to-rose-400" />
-      <p className="mt-2 font-extrabold">Aïcha Koné <BadgeCheck className="inline h-4 w-4 fill-brand-700 text-white" /></p>
-      <p className="text-xs font-medium text-ink-muted">kolabo.com/@aicha · Abidjan</p>
-      <div className="mt-3 flex gap-1.5">{['Food', 'Lifestyle', 'Beauté'].map((n) => <span key={n} className="chip !px-2 !py-0.5 !text-[10px]">{n}</span>)}</div>
-      <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-        {[['245 K', 'TikTok'], ['82 K', 'Insta'], ['6,4 %', 'Engag.']].map(([a, b]) => (
-          <div key={b} className="rounded-xl bg-panel py-2"><p className="text-sm font-extrabold">{a}</p><p className="text-[10px] font-semibold text-ink-muted">{b}</p></div>
-        ))}
-      </div>
-      <div className="mt-3 space-y-1.5">
-        {[['Vidéo TikTok', '75 000'], ['3 stories Instagram', '35 000']].map(([a, b]) => (
-          <div key={a} className="flex justify-between rounded-xl border border-line px-3 py-2 text-xs"><span className="font-semibold">{a}</span><span className="font-extrabold text-brand-700">{b} F</span></div>
-        ))}
-      </div>
-      <div className="mt-3 rounded-full bg-brand-700 py-2.5 text-center text-xs font-bold text-white shadow-glow">Contacter / Commander</div>
-    </div>
-  )
-}
-
 
 /* ---------- FAQ ---------- */
 const faq = () => [
@@ -207,27 +206,27 @@ export default function Landing() {
       <section className="relative overflow-hidden">
         <div className="dot-grid absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
         <div className="absolute -top-40 left-1/2 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-brand-500/10 blur-3xl" />
-        <Wrap className="relative grid items-center gap-12 pb-16 pt-10 md:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:pb-24 lg:pt-20">
-          <div className="text-center lg:text-left">
+        <Wrap className="relative pb-12 pt-10 md:pt-16 lg:pb-20 lg:pt-20">
+          <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3 text-xs font-semibold shadow-soft dark:border-slate-700 dark:bg-slate-900">
               <span className="rounded-full bg-brand-700 px-2 py-0.5 text-[10px] font-bold uppercase text-white">Nouveau</span>
               La plateforme d'influence de l'Afrique de l'Ouest
             </span>
-            <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-[3.9rem]">
+            <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl lg:text-[4.4rem]">
               Créateurs et marques, <span className="relative whitespace-nowrap text-brand-700">enfin réunis<svg className="absolute -bottom-2 left-0 w-full" viewBox="0 0 300 12" fill="none" preserveAspectRatio="none"><path d="M2 9C80 3 220 2 298 7" stroke="#93B1FF" strokeWidth="4" strokeLinecap="round" /></svg></span>.
             </h1>
-            <p className="mx-auto mt-6 max-w-xl text-lg font-medium leading-relaxed text-ink-muted lg:mx-0">
+            <p className="mx-auto mt-6 max-w-xl text-lg font-medium leading-relaxed text-ink-muted">
               Trouvez les bons influenceurs, discutez, commandez et payez par Mobile Money. L'argent reste bloqué jusqu'à la livraison : <b className="text-ink dark:text-white">zéro arnaque, des deux côtés.</b>
             </p>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link to="/inscription?role=influenceur" className="btn-primary px-7 py-4 text-base"><Sparkles className="h-5 w-5" />Je suis créateur</Link>
               <Link to="/inscription?role=entreprise" className="btn-accent px-7 py-4 text-base"><Building2 className="h-5 w-5" />Je suis une marque</Link>
             </div>
-            <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold text-ink-soft lg:justify-start dark:text-slate-300">
+            <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-semibold text-ink-soft dark:text-slate-300">
               {['Inscription gratuite', 'Paiement Mobile Money', 'Profils vérifiés'].map((t) => <li key={t} className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-500" />{t}</li>)}
             </ul>
           </div>
-          <HeroVisual />
+          <div className="mt-14 md:mt-16"><HeroVisual /><Legende /></div>
         </Wrap>
       </section>
 
@@ -268,7 +267,7 @@ export default function Landing() {
       {/* Media kit */}
       <section className="bg-canvas/60 py-20 md:py-28 dark:bg-slate-900/40">
         <Wrap className="grid items-center gap-14 lg:grid-cols-2">
-          <div className="order-2 lg:order-1"><MediaKitPreview /></div>
+          <div className="order-2 lg:order-1"><Telephone src="/vitrine/mediakit.webp" alt="Media kit public d'une créatrice sur KOLABO" className="mx-auto w-[70%] max-w-[300px]" /></div>
           <div className="order-1 lg:order-2">
             <Titre left eyebrow={<><Link2 className="h-3.5 w-3.5" />Pour les créateurs</>} sub="Votre profil pro, prêt à partager dans votre bio TikTok, Instagram ou WhatsApp.">
               Créez. Partagez. <Blue>Encaissez.</Blue>
@@ -294,61 +293,10 @@ export default function Landing() {
       {/* Fonctionnalités (bento) */}
       <section id="fonctionnalites" className="scroll-mt-20 py-20 md:py-28">
         <Wrap>
-          <Titre eyebrow={<><Sparkles className="h-3.5 w-3.5" />Fonctionnalités</>} sub="Tout ce qu'il faut pour collaborer en Afrique de l'Ouest, sans rien de compliqué.">
+          <Titre eyebrow={<><Sparkles className="h-3.5 w-3.5" />Fonctionnalités</>} sub="Voici l'application telle que vos futurs partenaires l'utilisent, sans maquette.">
             Pensé pour <Blue>collaborer</Blue>
           </Titre>
-          <div className="mt-14 grid gap-4 md:grid-cols-3">
-            <div className="card flex flex-col p-6">
-              <div className="mb-6 flex h-40 items-end justify-center rounded-2xl bg-panel pt-6 dark:bg-slate-800">
-                <div className="h-36 w-28 rounded-t-2xl border-[6px] border-b-0 border-ink bg-white p-2">
-                  <div className="h-8 rounded-lg bg-brand-500" /><div className="mt-2 h-2 w-3/4 rounded bg-slate-200" /><div className="mt-1.5 h-2 w-1/2 rounded bg-slate-200" /><div className="mt-3 h-5 rounded-full bg-ink" />
-                </div>
-              </div>
-              <p className="text-lg font-extrabold">Un media kit pro</p>
-              <p className="mt-1 font-medium text-ink-muted">6 modèles, vos réseaux, stats, tarifs et avis. Prêt en 2 minutes.</p>
-            </div>
-            <div className="card flex flex-col p-6">
-              <div className="mb-6 h-40 space-y-2 rounded-2xl bg-panel p-4 dark:bg-slate-800">
-                {[['Wave', '#1DC4FF', true], ['Orange Money', '#FF7900', false], ['MTN MoMo', '#FFCC00', false]].map(([n, c, on]) => (
-                  <div key={n as string} className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm font-bold text-ink ${on ? 'bg-white shadow-soft ring-2 ring-brand-700/20' : 'bg-white/60'}`}>
-                    <span className="flex items-center gap-2"><span className="h-5 w-5 rounded-md" style={{ background: c as string }} />{n}</span>
-                    {on && <CheckCircle2 className="h-5 w-5 fill-brand-700 text-white" />}
-                  </div>
-                ))}
-              </div>
-              <p className="text-lg font-extrabold">Paiement en un clic</p>
-              <p className="mt-1 font-medium text-ink-muted">Wave, Orange Money, MTN, Moov. L'argent reste bloqué jusqu'à la validation.</p>
-            </div>
-            <div className="card flex flex-col p-6">
-              <div className="mb-6 flex h-40 items-center justify-center gap-3 rounded-2xl bg-panel dark:bg-slate-800">
-                <div className="rotate-[-6deg] rounded-2xl bg-white p-3 text-ink shadow-float"><BarChart3 className="h-8 w-8 text-brand-700" /><p className="mt-1 text-[10px] font-bold">30 jours</p></div>
-                <div className="rotate-[5deg] rounded-2xl bg-white p-3 shadow-float"><BadgeCheck className="h-8 w-8 fill-brand-700 text-white" /><p className="mt-1 text-[10px] font-bold text-emerald-600">Vérifié</p></div>
-              </div>
-              <p className="text-lg font-extrabold">Statistiques vérifiées</p>
-              <p className="mt-1 font-medium text-ink-muted">Captures contrôlées par notre équipe. Les marques savent qui elles paient.</p>
-            </div>
-            <div className="card flex flex-col p-6 md:col-span-2">
-              <div className="relative mb-6 flex h-40 items-end gap-3 rounded-2xl bg-panel px-6 pb-4 dark:bg-slate-800">
-                {[30, 52, 44, 66, 48, 78, 70].map((h, i) => <div key={i} className="flex-1 rounded-t-lg bg-[#DCE3F2] dark:bg-slate-700" style={{ height: `${h}%` }} />)}
-                <div className="flex-1 rounded-t-lg bg-gradient-to-t from-brand-700 to-brand-400 shadow-glow" style={{ height: '92%' }} />
-                <span className="absolute right-4 top-3 rounded-full bg-ink px-2.5 py-1 text-[10px] font-bold text-white">+12 collaborations</span>
-              </div>
-              <div className="flex items-start gap-3">
-                <span className="icon-badge !h-9 !w-9 shrink-0"><Wallet className="h-4 w-4" /></span>
-                <div><p className="text-lg font-extrabold">Vos gains en temps réel</p><p className="mt-1 font-medium text-ink-muted">Suivez chaque commande, votre solde en séquestre et disponible. Retraits vers Wave, Orange Money, MTN ou Moov.</p></div>
-              </div>
-            </div>
-            <div className="card flex flex-col p-6">
-              <div className="mb-6 flex h-40 items-center justify-center rounded-2xl bg-panel dark:bg-slate-800">
-                <div className="w-56 rounded-2xl bg-white p-3 text-ink shadow-float">
-                  <div className="flex items-center gap-2 rounded-xl bg-panel px-3 py-2 text-xs font-bold"><Globe className="h-4 w-4 text-ink-muted" />kolabo/<span className="text-brand-700">@aicha</span></div>
-                  <div className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-ink py-2 text-xs font-bold text-white"><Copy className="h-3.5 w-3.5" />Lien copié</div>
-                </div>
-              </div>
-              <p className="text-lg font-extrabold">Votre lien à vous</p>
-              <p className="mt-1 font-medium text-ink-muted">Une adresse à votre nom, à mettre dans votre bio.</p>
-            </div>
-          </div>
+          <Visite />
         </Wrap>
       </section>
 
