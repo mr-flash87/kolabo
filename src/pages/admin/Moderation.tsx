@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BadgeCheck, Check, ExternalLink, Lock, Trash2, Unlock, X } from 'lucide-react'
+import { BadgeCheck, Check, ExternalLink, Image as ImageIcon, Lock, Trash2, Unlock, X } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { plateformeLabel } from '../../lib/constants'
 import { dateFr, dateHeure, fcfa, safeHref } from '../../lib/format'
@@ -90,6 +90,7 @@ export function Campagnes() {
           <p className="line-clamp-2 text-sm text-ink-soft">{c.description}</p>
           <div className="flex flex-wrap gap-2">
             <button className="btn-ghost py-2" onClick={() => toggle(c)}>{c.statut === 'ouverte' ? <><Lock className="h-4 w-4" /> Fermer</> : <><Unlock className="h-4 w-4" /> Rouvrir</>}</button>
+            <Link className="btn-ghost py-2" to={`/admin?s=affiches&c=${c.id}`}><ImageIcon className="h-4 w-4" /> Créer l'affiche</Link>
             <button className="btn-ghost py-2 text-red-600" onClick={() => del(c)}><Trash2 className="h-4 w-4" /> Supprimer</button>
           </div>
         </div>
