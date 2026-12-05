@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ClipboardList, ExternalLink, Heart, Home, LogOut, Megaphone, MessageCircle, Plus, Search, Shield, User, Wallet, type LucideIcon } from 'lucide-react'
 import { useAuth } from '../lib/auth'
@@ -7,6 +7,35 @@ import Logo from './Logo'
 import { AnnonceBar } from './Annonce'
 import { NotifBell, PushBanner } from './Notifications'
 import { Avatar } from './ui'
+
+/**
+ * iPhone (iOS 26, appli installée) : après un clavier ou un menu déroulant, Safari garde parfois
+ * une zone d'affichage décalée et la barre du bas « remonte » au milieu de l'écran.
+ * On recale l'en-tête et la barre sur la zone réellement visible, et on la cache pendant la saisie.
+ */
+function useRecalageIOS(nav: React.RefObject<HTMLElement | null>, head: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const saisie = () => { const a = document.activeElement as HTMLElement | null; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable) }
+    const fit = () => {
+      const n = nav.current, h = head.current
+      if (window.innerWidth >= 768) { if (n) { n.style.transform = ''; n.style.visibility = '' } if (h) h.style.transform = ''; return }
+      const clavier = saisie() && vv.height < window.innerHeight - 120
+      const dy = Math.round(vv.height + vv.offsetTop - window.innerHeight)
+      if (n) { n.style.visibility = clavier ? 'hidden' : ''; n.style.transform = !clavier && Math.abs(dy) > 1 ? `translateY(${dy}px)` : '' }
+      if (h) h.style.transform = vv.offsetTop > 1 && vv.scale <= 1.01 ? `translateY(${Math.round(vv.offsetTop)}px)` : ''
+    }
+    const sortie = () => setTimeout(() => { window.scrollTo(window.scrollX, window.scrollY); fit() }, 80)
+    fit()
+    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); window.addEventListener('scroll', fit, { passive: true })
+    document.addEventListener('focusin', fit); document.addEventListener('focusout', sortie)
+    return () => {
+      vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); window.removeEventListener('scroll', fit)
+      document.removeEventListener('focusin', fit); document.removeEventListener('focusout', sortie)
+    }
+  }, [nav, head])
+}
 
 type Item = { to: string; icon: LucideIcon; label: string; badge?: number }
 
@@ -48,6 +77,9 @@ export default function Layout() {
     if (profile?.role === 'influenceur') supabase.from('influencer_profiles').select('username').eq('user_id', profile.id).maybeSingle().then(({ data }) => setUsername(data?.username ?? null))
   }, [profile])
 
+  const navRef = useRef<HTMLElement>(null)
+  const headRef = useRef<HTMLElement>(null)
+  useRecalageIOS(navRef, headRef)
   if (!profile) return null
   const r = profile.role
   const principal: Item[] = r === 'admin'
@@ -138,7 +170,7 @@ export default function Layout() {
         </header>
 
         {/* ===== En-tête (mobile) ===== */}
-        <header className={`sticky top-0 z-30 flex items-center justify-between border-b border-line bg-white/90 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+8px)] backdrop-blur dark:border-slate-800 dark:bg-slate-900/90 md:hidden ${enChat ? 'hidden' : ''}`}>
+        <header ref={headRef} className={`sticky top-0 z-30 flex items-center justify-between border-b border-line bg-white/90 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+8px)] backdrop-blur dark:border-slate-800 dark:bg-slate-900/90 md:hidden ${enChat ? 'hidden' : ''}`}>
           <Link to="/accueil"><Logo size={26} /></Link>
           <div className="flex items-center">
             <NotifBell />
@@ -160,7 +192,7 @@ export default function Layout() {
       </div>
 
       {/* ===== Barre du bas (mobile) ===== */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-white/95 px-1 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 md:hidden">
+      <nav ref={navRef} className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-white px-1 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 [transform:translateZ(0)] dark:border-slate-800 dark:bg-slate-900 md:hidden">
         {principal.map((i) => (
           <NavLink key={i.to} to={i.to} className={({ isActive }) => `relative flex flex-1 flex-col items-center gap-0.5 py-1 text-[10px] font-bold transition ${isActive ? 'text-brand-700' : 'text-ink-muted'}`}>
             {({ isActive }) => <>
