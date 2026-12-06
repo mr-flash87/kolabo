@@ -57,8 +57,8 @@ export default function MediaKit({ username }: { username: string }) {
   const apercu = !!(qTheme || qCouleur)
 
   const contact = async () => {
-    if (!me) return nav('/inscription?role=entreprise')
-    if (me.role !== 'entreprise') return toast.err('Seules les entreprises peuvent contacter un influenceur')
+    if (!me) return nav(`/inscription?role=entreprise&retour=${encodeURIComponent(`/@${username}`)}`)
+    if (me.role !== 'entreprise') return toast.err('Connecte-toi avec un compte marque pour contacter ce créateur')
     const { data: conv, error } = await supabase.rpc('start_conversation', { p_influencer_id: p.id })
     if (error) return toast.err(error.message)
     nav(`/messages/${conv}`)

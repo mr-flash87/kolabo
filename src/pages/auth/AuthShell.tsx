@@ -157,3 +157,8 @@ export function SubmitButton({ busy, children }: { busy?: boolean; children: Rea
     </button>
   )
 }
+
+/** Chemin de retour interne sûr (ex. /@pseudo), sinon null. */
+export function retourSur(v: string | null) {
+  return v && /^\/@[a-z0-9._-]+$/i.test(v) ? v : null
+}

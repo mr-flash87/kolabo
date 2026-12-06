@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2, Mail } from 'lucide-react'
 import { errMsg, supabase } from '../../lib/supabase'
 import { toast } from '../../components/ui'
-import { AuthInput, AuthShell, PasswordInput, SubmitButton } from './AuthShell'
+import { AuthInput, AuthShell, PasswordInput, SubmitButton, retourSur } from './AuthShell'
 
 export { AuthShell } from './AuthShell'
 
@@ -11,6 +11,8 @@ type Mode = 'login' | 'reset' | 'envoye' | 'nouveau'
 
 export default function Login() {
   const nav = useNavigate()
+  const [params] = useSearchParams()
+  const retour = retourSur(params.get('retour'))
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -39,7 +41,7 @@ export default function Login() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
         if (error) throw error
-        nav('/')
+        nav(retour ?? '/')
       }
     } catch (err) { toast.err(errMsg(err)) }
     setBusy(false)
@@ -84,7 +86,7 @@ export default function Login() {
       <div className="mt-7 flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-ink-muted"><span className="h-px flex-1 bg-line" />Nouveau sur KOLABO ?<span className="h-px flex-1 bg-line" /></div>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Link to="/inscription?role=influenceur" className="rounded-2xl border border-line p-3 text-center text-sm transition hover:border-brand-700 hover:bg-brand-50"><span className="block text-lg">✨</span><span className="font-bold">Je suis créateur</span></Link>
-        <Link to="/inscription?role=entreprise" className="rounded-2xl border border-line p-3 text-center text-sm transition hover:border-brand-700 hover:bg-brand-50"><span className="block text-lg">🏢</span><span className="font-bold">Je suis une marque</span></Link>
+        <Link to={`/inscription?role=entreprise${retour ? `&retour=${encodeURIComponent(retour)}` : ''}`} className="rounded-2xl border border-line p-3 text-center text-sm transition hover:border-brand-700 hover:bg-brand-50"><span className="block text-lg">🏢</span><span className="font-bold">Je suis une marque</span></Link>
       </div>
     </AuthShell>
   )

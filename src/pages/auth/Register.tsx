@@ -5,7 +5,7 @@ import { errMsg, supabase } from '../../lib/supabase'
 import { PAYS } from '../../lib/constants'
 import { toast } from '../../components/ui'
 import { useSettings } from '../../lib/settings'
-import { AuthInput, AuthShell, PasswordInput, SubmitButton } from './AuthShell'
+import { AuthInput, AuthShell, PasswordInput, SubmitButton, retourSur } from './AuthShell'
 
 type Role = 'influenceur' | 'entreprise'
 const ROLES: { id: Role; label: string; desc: string; I: typeof Sparkles }[] = [
@@ -17,6 +17,7 @@ export default function Register() {
   const [params] = useSearchParams()
   const nav = useNavigate()
   const st = useSettings()
+  const retour = retourSur(params.get('retour'))
   const [role, setRole] = useState<Role>(params.get('role') === 'entreprise' ? 'entreprise' : 'influenceur')
   const [etape, setEtape] = useState<1 | 2>(1)
   const [f, setF] = useState({ nom_complet: '', nom_entreprise: '', email: '', telephone: '', pays: PAYS[0].id, ville: '', password: '' })
@@ -39,19 +40,19 @@ export default function Register() {
     const { data, error } = await supabase.auth.signUp({
       email: f.email.trim(), password: f.password,
       options: {
-        emailRedirectTo: `${location.origin}/`,
+        emailRedirectTo: `${location.origin}${retour ?? '/'}`,
         data: { role, nom_complet: f.nom_complet.trim(), nom_entreprise: f.nom_entreprise.trim(), telephone: `${indicatif} ${f.telephone.trim()}`, pays: f.pays, ville: f.ville.trim() },
       },
     })
     setBusy(false)
     if (error) return toast.err(errMsg(error))
-    if (!data.session) { toast.ok('Compte créé ! Confirmez votre e-mail pour vous connecter.'); nav('/connexion') }
-    else { toast.ok('Bienvenue sur KOLABO 🎉'); nav('/accueil') }
+    if (!data.session) { toast.ok('Compte créé ! Confirmez votre e-mail pour vous connecter.'); nav(retour ? `/connexion?retour=${encodeURIComponent(retour)}` : '/connexion') }
+    else { toast.ok('Bienvenue sur KOLABO 🎉'); nav(retour ?? '/accueil') }
   }
 
   if (!st.inscriptions_ouvertes) return (
     <AuthShell title="Inscriptions fermées" subtitle="Les nouvelles inscriptions sont temporairement suspendues. Revenez bientôt."
-      footer={<>Déjà un compte ? <Link to="/connexion" className="font-bold text-brand-700">Se connecter</Link></>}>
+      footer={<>Déjà un compte ? <Link to={retour ? `/connexion?retour=${encodeURIComponent(retour)}` : '/connexion'} className="font-bold text-brand-700">Se connecter</Link></>}>
       <div className="rounded-2xl bg-panel p-4 text-sm text-ink-soft">Nous préparons quelque chose. Suivez-nous pour être prévenu de la réouverture.</div>
     </AuthShell>
   )
@@ -73,7 +74,7 @@ export default function Register() {
       title={etape === 1 ? 'Créer votre compte' : 'Presque terminé'}
       subtitle={etape === 1 ? 'Gratuit, sans engagement, en moins d\'une minute.' : 'Ces informations restent privées et servent aux paiements.'}
       top={progression}
-      footer={<>Déjà inscrit ? <Link to="/connexion" className="font-bold text-brand-700">Se connecter</Link></>}>
+      footer={<>Déjà inscrit ? <Link to={retour ? `/connexion?retour=${encodeURIComponent(retour)}` : '/connexion'} className="font-bold text-brand-700">Se connecter</Link></>}>
       {etape === 1 ? (
         <form onSubmit={suivant} className="space-y-5">
           <div>
@@ -127,3 +128,4 @@ export default function Register() {
     </AuthShell>
   )
 }
+
