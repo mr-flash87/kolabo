@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /messages
+Disallow: /commandes
+
+Sitemap: https://kolabo.pixelpub.online/sitemap.xml
