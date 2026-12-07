@@ -5,3 +5,4 @@ Disallow: /messages
 Disallow: /commandes
 
 Sitemap: https://kolabo.pixelpub.online/sitemap.xml
+Sitemap: https://qykundjfqlnoihfuzvng.supabase.co/functions/v1/sitemap
