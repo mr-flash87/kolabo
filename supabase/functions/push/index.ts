@@ -17,7 +17,8 @@ const SITE = 'https://kolabo.pixelpub.online'
 const SMTP_USER = 'kolabo@zeyopay.com'
 const SMTP_PASS = Deno.env.get('SMTP_PASSWORD') ?? ''
 // Types de notification qui partent aussi par e-mail (pas les messages du chat)
-const EMAIL_TYPES = new Set(['commande', 'campagne', 'argent', 'profil', 'avis', 'admin'])
+// 'annonce_email' = annonce de l'admin avec l'option « aussi par e-mail » ; 'annonce' = push + cloche seulement
+const EMAIL_TYPES = new Set(['commande', 'campagne', 'argent', 'profil', 'avis', 'admin', 'annonce_email'])
 
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' }
@@ -101,7 +102,7 @@ async function envoyerEmail(n: Notif) {
   if (!to) return false
   const prenom = (p.nom_complet ?? '').trim().split(/\s+/)[0] || 'à vous'
   const url = SITE + (n.lien?.startsWith('/') ? n.lien : '/accueil')
-  const bouton = n.type === 'campagne' ? 'Voir la campagne' : n.type === 'argent' ? 'Voir mes gains' : n.type === 'commande' ? 'Voir la commande' : 'Ouvrir KOLABO'
+  const bouton = n.type === 'campagne' ? 'Voir la campagne' : n.type === 'argent' ? 'Voir mes gains' : n.type === 'commande' ? 'Voir la commande' : n.type === 'annonce_email' ? 'Voir sur KOLABO' : 'Ouvrir KOLABO'
   try {
     const info = await smtp().sendMail({
       from: { name: 'KOLABO', address: SMTP_USER }, replyTo: SMTP_USER, to, subject: n.titre,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { BarChart3, ClipboardList, CreditCard, History, Image as ImageIcon, Megaphone, MessagesSquare, Scale, Settings, ShieldCheck, Star, Users as UsersIcon, Wallet } from 'lucide-react'
+import { BarChart3, BellRing, ClipboardList, CreditCard, History, Image as ImageIcon, Megaphone, MessagesSquare, Scale, Settings, ShieldCheck, Star, Users as UsersIcon, Wallet } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import Dashboard from './Dashboard'
 import Users from './Users'
@@ -10,8 +10,9 @@ import { Paiements, Retraits } from './Money'
 import { Avis, Campagnes, Verifications } from './Moderation'
 import { Journal, Reglages } from './Settings'
 import Affiches from './Affiches'
+import Notifs from './Notifs'
 
-export type Section = 'stats' | 'users' | 'commandes' | 'litiges' | 'paiements' | 'retraits' | 'verif' | 'campagnes' | 'affiches' | 'messages' | 'avis' | 'reglages' | 'journal'
+export type Section = 'stats' | 'users' | 'commandes' | 'litiges' | 'paiements' | 'retraits' | 'verif' | 'campagnes' | 'affiches' | 'notifs' | 'messages' | 'avis' | 'reglages' | 'journal'
 
 export default function Admin() {
   const [params, setParams] = useSearchParams()
@@ -31,6 +32,7 @@ export default function Admin() {
     { id: 'verif', label: 'Vérifications', icon: ShieldCheck, count: stats?.captures_a_verifier },
     { id: 'campagnes', label: 'Campagnes', icon: Megaphone },
     { id: 'affiches', label: 'Affiches', icon: ImageIcon },
+    { id: 'notifs', label: 'Notifications', icon: BellRing },
     { id: 'messages', label: 'Messagerie', icon: MessagesSquare },
     { id: 'avis', label: 'Avis', icon: Star },
     { id: 'reglages', label: 'Réglages', icon: Settings },
@@ -72,6 +74,7 @@ export default function Admin() {
       {tab === 'verif' && <Verifications />}
       {tab === 'campagnes' && <Campagnes />}
       {tab === 'affiches' && <Affiches />}
+      {tab === 'notifs' && <Notifs />}
       {tab === 'messages' && <Conversations />}
       {tab === 'avis' && <Avis />}
       {tab === 'reglages' && <Reglages />}

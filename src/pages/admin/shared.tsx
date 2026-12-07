@@ -79,5 +79,5 @@ export const ACTION_LABELS: Record<string, string> = {
   capture_validee: 'Capture validée', capture_refusee: 'Capture refusée', avis_supprime: 'Avis supprimé',
   campagne_ouverte: 'Campagne rouverte', campagne_fermee: 'Campagne fermée', campagne_supprimee: 'Campagne supprimée',
   prestation_activee: 'Prestation activée', prestation_desactivee: 'Prestation désactivée',
-  message_envoye: 'Message KOLABO envoyé', reglages_modifies: 'Réglages modifiés',
+  message_envoye: 'Message KOLABO envoyé', notification_envoyee: 'Notification envoyée', reglages_modifies: 'Réglages modifiés',
 }
