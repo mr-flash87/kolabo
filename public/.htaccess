@@ -6,6 +6,10 @@ RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+# Images stockées sur Hostinger (hors public_html)
+RewriteRule ^m/f/(.+)$ m/f.php?p=$1 [L,QSA]
+RewriteRule ^m/_lib\.php$ - [F,L]
+
 # Application monopage : toutes les routes renvoient vers index.html
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
