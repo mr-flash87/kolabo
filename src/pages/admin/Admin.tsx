@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { BarChart3, BellRing, ClipboardList, CreditCard, History, Image as ImageIcon, Megaphone, MessagesSquare, Scale, Settings, ShieldCheck, Star, Users as UsersIcon, Wallet } from 'lucide-react'
+import { Activity, BarChart3, BellRing, ClipboardList, CreditCard, History, Image as ImageIcon, Megaphone, MessagesSquare, Scale, Settings, ShieldCheck, Star, Users as UsersIcon, Wallet } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import Dashboard from './Dashboard'
 import Users from './Users'
@@ -11,8 +11,9 @@ import { Avis, Campagnes, Verifications } from './Moderation'
 import { Journal, Reglages } from './Settings'
 import Affiches from './Affiches'
 import Notifs from './Notifs'
+import Trafic from './Trafic'
 
-export type Section = 'stats' | 'users' | 'commandes' | 'litiges' | 'paiements' | 'retraits' | 'verif' | 'campagnes' | 'affiches' | 'notifs' | 'messages' | 'avis' | 'reglages' | 'journal'
+export type Section = 'stats' | 'trafic' | 'users' | 'commandes' | 'litiges' | 'paiements' | 'retraits' | 'verif' | 'campagnes' | 'affiches' | 'notifs' | 'messages' | 'avis' | 'reglages' | 'journal'
 
 export default function Admin() {
   const [params, setParams] = useSearchParams()
@@ -24,6 +25,7 @@ export default function Admin() {
 
   const sections: { id: Section; label: string; icon: typeof BarChart3; count?: number }[] = [
     { id: 'stats', label: 'Tableau de bord', icon: BarChart3 },
+    { id: 'trafic', label: 'Trafic', icon: Activity },
     { id: 'users', label: 'Utilisateurs', icon: UsersIcon },
     { id: 'commandes', label: 'Commandes', icon: ClipboardList, count: stats?.retards },
     { id: 'litiges', label: 'Litiges', icon: Scale, count: stats?.litiges },
@@ -66,6 +68,7 @@ export default function Admin() {
       </div>
 
       {tab === 'stats' && <Dashboard s={stats} go={go} reload={loadStats} />}
+      {tab === 'trafic' && <Trafic />}
       {tab === 'users' && <Users />}
       {tab === 'commandes' && <Orders />}
       {tab === 'litiges' && <Orders litiges />}

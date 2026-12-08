@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase'
 import { compact, dateFr, fcfa } from '../lib/format'
 import type { Campaign } from '../lib/types'
 import { Avatar, Empty, Field, PageLoader, PlatformPill, Spinner, Verified, toast } from '../components/ui'
+import { track } from '../lib/track'
 
 type App = { id: string; influencer_id: string; message: string | null; prix_propose: number | null; statut: string; created_at: string
   influencer_profiles: { username: string; verifie: boolean; total_abonnes: number; profiles: { nom_complet: string; avatar_url: string | null } } }
@@ -44,7 +45,7 @@ export default function CampagneDetail() {
     const { error } = await supabase.from('applications').insert({ campaign_id: id, influencer_id: profile!.id, message: f.message, prix_propose: f.prix ? Number(f.prix) : null })
     setBusy(false)
     if (error) return toast.err(error.code === '23505' ? 'Vous avez déjà postulé' : error.message)
-    toast.ok('Candidature envoyée !'); load()
+    track('candidature', id); toast.ok('Candidature envoyée !'); load()
   }
   const respond = async (appId: string, accept: boolean) => {
     const { data, error } = await supabase.rpc('respond_application', { p_application_id: appId, p_accept: accept })

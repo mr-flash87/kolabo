@@ -4,8 +4,10 @@ import App from './App'
 import { AuthProvider } from './lib/auth'
 import './index.css'
 import { loadSettings } from './lib/settings'
+import { initClickTracking } from './lib/track'
 
 loadSettings()
+initClickTracking()
 // Réglages admin à jour dès qu'on revient sur l'app
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadSettings(true) })
 

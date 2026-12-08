@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, Mail } from 'lucide-react'
 import { errMsg, supabase } from '../../lib/supabase'
 import { toast } from '../../components/ui'
 import { AuthInput, AuthShell, PasswordInput, SubmitButton, retourSur } from './AuthShell'
+import { track } from '../../lib/track'
 
 export { AuthShell } from './AuthShell'
 
@@ -41,6 +42,7 @@ export default function Login() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
         if (error) throw error
+        track('connexion')
         nav(retour ?? '/')
       }
     } catch (err) { toast.err(errMsg(err)) }

@@ -1,5 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { trackPage } from './lib/track'
 import { useAuth } from './lib/auth'
 import { supabaseConfigured } from './lib/supabase'
 import Layout from './components/Layout'
@@ -49,11 +51,18 @@ function Handle() {
   return <MediaKit username={handle.slice(1).toLowerCase()} />
 }
 
+function PageTracker() {
+  const { pathname } = useLocation()
+  useEffect(() => { const t = setTimeout(() => trackPage(pathname), 300); return () => clearTimeout(t) }, [pathname])
+  return null
+}
+
 export default function App() {
   if (!supabaseConfigured) return <SetupNeeded />
   return (
     <BrowserRouter>
       <Toaster />
+      <PageTracker />
       <MaintenanceGate>
       <Suspense fallback={<PageLoader />}>
         <Routes>

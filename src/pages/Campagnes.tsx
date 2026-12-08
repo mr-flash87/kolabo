@@ -7,6 +7,7 @@ import { NICHES, PAYS, PLATEFORMES } from '../lib/constants'
 import { dateFr, fcfa } from '../lib/format'
 import type { Campaign } from '../lib/types'
 import { Empty, Field, Modal, PageLoader, PlatformPill, Spinner, toast } from '../components/ui'
+import { track } from '../lib/track'
 
 type Row = Campaign & { company_profiles?: { nom_entreprise: string } | null; applications?: { count: number }[] }
 
@@ -88,7 +89,7 @@ function NewCampaign({ open, onClose, onDone }: { open: boolean; onClose: () => 
     })
     setBusy(false)
     if (error) return toast.err(error.message)
-    toast.ok('Campagne publiée'); onDone()
+    track('campagne_creee', f.titre); toast.ok('Campagne publiée'); onDone()
   }
   const chips = (k: 'plateformes' | 'niches' | 'pays', list: { id: string; label: string }[]) => (
     <div className="flex flex-wrap gap-2">{list.map((x) => (

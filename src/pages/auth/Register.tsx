@@ -6,6 +6,7 @@ import { PAYS } from '../../lib/constants'
 import { toast } from '../../components/ui'
 import { useSettings } from '../../lib/settings'
 import { AuthInput, AuthShell, PasswordInput, SubmitButton, retourSur } from './AuthShell'
+import { track } from '../../lib/track'
 
 type Role = 'influenceur' | 'entreprise'
 const ROLES: { id: Role; label: string; desc: string; I: typeof Sparkles }[] = [
@@ -30,6 +31,7 @@ export default function Register() {
     e.preventDefault()
     if (f.password.length < 8) return toast.err('Le mot de passe doit contenir au moins 8 caractères')
     setEtape(2)
+    track('inscription_etape2', role)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -45,7 +47,8 @@ export default function Register() {
       },
     })
     setBusy(false)
-    if (error) return toast.err(errMsg(error))
+    if (error) { track('inscription_erreur', error.message); return toast.err(errMsg(error)) }
+    track('inscription', role)
     if (!data.session) { toast.ok('Compte créé ! Confirmez votre e-mail pour vous connecter.'); nav(retour ? `/connexion?retour=${encodeURIComponent(retour)}` : '/connexion') }
     else { toast.ok('Bienvenue sur KOLABO 🎉'); nav(retour ?? '/accueil') }
   }
